@@ -1,0 +1,651 @@
+:root {
+  --bg: #0c120e;
+  --panel: #17231a;
+  --panel2: #202e23;
+  --green: #4eaa68;
+  --green-light: #76d18e;
+  --text: #edf4ee;
+  --muted: #9eafa2;
+  --danger: #ed5555;
+  --border: #304337;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  padding: 0 0 90px;
+  background: var(--bg);
+  color: var(--text);
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+button, input, textarea, select { font: inherit; }
+button { cursor: pointer; }
+
+.topbar {
+  height: 66px;
+  padding: 0 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #111b14;
+  border-bottom: 1px solid var(--border);
+  position: sticky;
+  top: 0;
+  z-index: 5;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 25px;
+  font-weight: 900;
+  letter-spacing: 2px;
+  color: var(--green-light);
+}
+
+.fish { font-size: 27px; }
+
+.top-caption {
+  color: var(--muted);
+  font-size: 10px;
+  letter-spacing: 1.5px;
+}
+
+main {
+  max-width: 1000px;
+  margin: auto;
+  padding: 22px 16px;
+}
+
+.page { display: none; }
+.page.active { display: block; animation: appear .2s ease; }
+
+@keyframes appear {
+  from { opacity: 0; transform: translateY(5px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+h1 { font-size: 27px; margin: 14px 0 22px; }
+h2 { margin-top: 0; font-size: 19px; }
+.muted { color: var(--muted); line-height: 1.5; }
+
+.tile-grid,
+.category-grid,
+.product-grid,
+.rod-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 13px;
+}
+
+.home-tile,
+.category-tile {
+  min-height: 125px;
+  padding: 18px 10px;
+  color: var(--text);
+  background: linear-gradient(145deg, #203528, #142019);
+  border: 1px solid var(--border);
+  border-radius: 17px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  transition: .18s;
+}
+
+.home-tile span { font-size: 32px; }
+.home-tile strong,
+.category-tile strong { font-size: 16px; }
+
+.home-tile:active,
+.category-tile:active {
+  transform: scale(.96);
+  border-color: var(--green);
+}
+
+.category-tile { min-height: 90px; font-size: 15px; }
+
+.back-link {
+  border: 0;
+  background: transparent;
+  color: var(--green-light);
+  padding: 8px 0;
+  font-weight: bold;
+}
+
+.bottom-nav {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  height: 72px;
+  background: rgba(15, 25, 18, .97);
+  border-top: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 28px;
+  z-index: 10;
+}
+
+.bottom-nav button {
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  color: var(--text);
+  background: var(--panel2);
+  font-size: 27px;
+  transition: .15s;
+}
+
+.bottom-nav button:active,
+.icon-button:active {
+  background: var(--green);
+  color: #061008;
+  transform: scale(.9);
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+  margin-bottom: 17px;
+}
+
+.filters input,
+.filters select {
+  min-width: 130px;
+  flex: 1;
+}
+
+input, textarea, select {
+  width: 100%;
+  padding: 11px 12px;
+  color: var(--text);
+  background: #101a13;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  outline: none;
+}
+
+input:focus,
+textarea:focus,
+select:focus { border-color: var(--green); }
+
+.product-card,
+.rod-card {
+  min-width: 0;
+  padding: 11px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 13px;
+  overflow: hidden;
+}
+
+.product-card img {
+  width: 100%;
+  height: 135px;
+  object-fit: contain;
+  background: #111a14;
+  border-radius: 9px;
+}
+
+.product-card h3,
+.rod-card h3 {
+  font-size: 14px;
+  line-height: 1.35;
+  margin: 10px 0 6px;
+}
+
+.product-card p,
+.rod-card p {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.4;
+  margin: 5px 0;
+}
+
+.card-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.icon-button {
+  border: 1px solid var(--border);
+  background: #24352a;
+  color: var(--green-light);
+  border-radius: 10px;
+  min-width: 38px;
+  height: 38px;
+  font-size: 19px;
+  transition: .16s;
+}
+
+.icon-button:active {
+  background: var(--green);
+  color: #071109;
+}
+
+.icon-button.danger { color: var(--danger); }
+
+/* Hátizsák gomb a termékkártyán */
+
+.catalog-actions { justify-content: center; }
+
+.inventory-add-button {
+  width: 112px;
+  height: 43px;
+  border-radius: 25px;
+  border: 1px solid #42694d;
+  background: #203529;
+  color: #a4dcb1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: .2s;
+}
+
+.inventory-add-button svg {
+  width: 23px;
+  height: 23px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.inventory-add-button:active {
+  background: var(--green);
+  color: #071109;
+  transform: scale(.92);
+}
+
+/* Cetli ikon */
+
+.icon-button.note {
+  color: #a4dcb1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.icon-button.note svg {
+  width: 21px;
+  height: 21px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.icon-button.note:active {
+  background: var(--green);
+  color: #071109;
+  transform: scale(.9);
+}
+
+/* Inventory fülek és eszközök */
+
+.tabs {
+  display: flex;
+  gap: 9px;
+  margin: 16px 0;
+}
+
+.tab {
+  flex: 1;
+  padding: 12px;
+  border-radius: 10px;
+  color: var(--muted);
+  background: var(--panel);
+  border: 1px solid var(--border);
+}
+
+.tab.active {
+  color: white;
+  background: #285d38;
+  border-color: var(--green);
+}
+
+.inventory-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+  margin: 12px 0 18px;
+}
+
+.inventory-toolbar button { flex: 1; }
+
+.section-heading {
+  color: var(--muted);
+  margin: 18px 0 12px;
+}
+
+.primary-button,
+.secondary-button {
+  border: 0;
+  border-radius: 9px;
+  padding: 11px 15px;
+  font-weight: bold;
+}
+
+.primary-button {
+  background: var(--green);
+  color: #071109;
+}
+
+.secondary-button {
+  background: #344238;
+  color: var(--text);
+}
+
+.primary-button:active,
+.secondary-button:active {
+  transform: scale(.97);
+  filter: brightness(1.15);
+}
+
+.select-panel {
+  background: #17271c;
+  border: 1px solid #42694d;
+  border-radius: 14px;
+  padding: 16px;
+  margin: 14px 0 20px;
+}
+
+.select-panel label {
+  display: block;
+  color: var(--muted);
+  font-size: 13px;
+  margin: 13px 0 6px;
+}
+
+.select-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 9px;
+  margin-top: 17px;
+}
+
+.form-message {
+  min-height: 18px;
+  color: var(--green-light);
+  font-size: 13px;
+  margin-bottom: 0;
+}
+
+.hidden { display: none !important; }
+
+/* Összepárosított felszerelés */
+
+.assembly-card {
+  min-width: 0;
+  padding: 13px;
+  background: linear-gradient(145deg, #1d3023, #142019);
+  border: 1px solid #42694d;
+  border-radius: 14px;
+}
+
+.assembly-card h3 {
+  font-size: 15px;
+  margin: 0 0 12px;
+}
+
+.assembly-parts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 9px;
+}
+
+.assembly-part {
+  min-width: 0;
+  padding: 9px;
+  background: #101a13;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+
+.assembly-part img {
+  width: 100%;
+  height: 78px;
+  object-fit: contain;
+  border-radius: 7px;
+}
+
+.assembly-part strong {
+  display: block;
+  font-size: 11px;
+  line-height: 1.35;
+  margin-top: 7px;
+  overflow-wrap: anywhere;
+}
+
+.assembly-part small {
+  color: var(--muted);
+  font-size: 10px;
+}
+
+.assembly-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 12px;
+}
+
+.assembly-badge {
+  display: inline-block;
+  padding: 4px 8px;
+  border-radius: 20px;
+  background: #285d38;
+  color: #c5f0d0;
+  font-size: 10px;
+  margin-bottom: 9px;
+}
+
+.quantity {
+  font-weight: bold;
+  font-size: 16px;
+}
+
+.quantity.low { color: var(--danger); }
+
+#addRodButton { margin-bottom: 16px; }
+
+/* Botok és képpontok */
+
+.rod-photo-wrap { position: relative; }
+
+.rod-photo {
+  display: block;
+  width: 100%;
+  max-height: 300px;
+  object-fit: contain;
+  background: #0c120e;
+  border-radius: 9px;
+}
+
+.hotspot {
+  position: absolute;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border-radius: 50%;
+  border: 2px solid white;
+  background: var(--green);
+  box-shadow: 0 0 0 5px #4eaa6855;
+  transform: translate(-50%, -50%);
+}
+
+.hotspot-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-top: 10px;
+}
+
+.hotspot-label {
+  background: #263b2c;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--green-light);
+  padding: 7px 9px;
+  font-size: 12px;
+}
+
+/* Felugró ablakok */
+
+.modal {
+  width: min(92vw, 430px);
+  max-height: 88vh;
+  overflow: auto;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: #17231a;
+  color: var(--text);
+  padding: 20px;
+}
+
+.modal::backdrop { background: #000b; }
+
+.modal label {
+  display: block;
+  color: var(--muted);
+  font-size: 13px;
+  margin: 12px 0;
+}
+
+.modal label input,
+.modal label textarea { display: block; margin-top: 6px; }
+
+.modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 9px;
+  margin-top: 18px;
+}
+
+.pop-out { animation: popOut .25s ease forwards; }
+
+@keyframes popOut {
+  to { opacity: 0; transform: scale(.75); }
+}
+
+.empty-state {
+  grid-column: 1 / -1;
+  padding: 28px 12px;
+  text-align: center;
+  color: var(--muted);
+  background: var(--panel);
+  border: 1px dashed var(--border);
+  border-radius: 12px;
+}
+
+@media (min-width: 650px) {
+  .tile-grid,
+  .category-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .product-grid,
+  .rod-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* Összetett szűrők a termékkatalógusban */
+.filter-tabs {
+  display: flex;
+  gap: 8px;
+  width: 100%;
+  margin: 2px 0 0;
+}
+
+.filter-tab {
+  flex: 1;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  color: var(--muted);
+  background: var(--panel);
+  font-weight: bold;
+  transition: .16s;
+}
+
+.filter-tab.active {
+  color: #fff;
+  background: #285d38;
+  border-color: var(--green);
+}
+
+.filter-options {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 10px;
+  background: #111b14;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+
+.filter-option {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  width: auto;
+  padding: 7px 10px;
+  margin: 0;
+  color: var(--text);
+  background: #203529;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-size: 13px;
+}
+
+.filter-option input {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: var(--green);
+}
+
+.filter-clear {
+  padding: 7px 10px;
+  border: 1px solid #704343;
+  border-radius: 8px;
+  color: #ffaaaa;
+  background: #382323;
+  font-size: 12px;
+}
+
+.filter-empty {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.trash-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--danger);
+}
+
+.trash-button svg {
+  width: 19px;
+  height: 19px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}

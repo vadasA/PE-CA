@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#101a14">
+
+  <!-- iPhone alkalmazás beállításai -->
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="PE-CA">
+
+  <title>PE-CA</title>
+
+  <!-- iPhone főképernyő ikon -->
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
+
+  <!-- PWA manifest -->
+  <link rel="manifest" href="manifest.webmanifest">
+
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><span class="fish">🐟</span><span>PE-CA</span></div>
+    <div class="top-caption">HORGÁSZ FELSZERELÉS</div>
+  </header>
+
+  <main>
+    <section id="homePage" class="page active">
+      <h1>Kezdőlap</h1>
+      <div class="tile-grid">
+        <button class="home-tile" data-page="feederPage"><span>🎣</span><strong>Feeder</strong></button>
+        <button class="home-tile" data-page="spinningPage"><span>🦈</span><strong>Pergetés</strong></button>
+        <button class="home-tile" data-page="gearPage"><span>🪎</span><strong>Saját felszerelés</strong></button>
+        <button class="home-tile" data-page="shopPage"><span>🛒</span><strong>Bevásárlólista</strong></button>
+      </div>
+    </section>
+
+    <section id="feederPage" class="page">
+      <button class="back-link" data-page="homePage">← Vissza</button>
+      <h1>Feeder</h1>
+      <div id="feederCategories" class="category-grid"></div>
+    </section>
+
+    <section id="spinningPage" class="page">
+      <button class="back-link" data-page="homePage">← Vissza</button>
+      <h1>Pergetés</h1>
+      <div id="spinningCategories" class="category-grid"></div>
+    </section>
+
+    <section id="productsPage" class="page">
+      <button class="back-link" id="productsBack">← Vissza</button>
+      <h1 id="productsTitle">Termékek</h1>
+      <div id="filterArea" class="filters"></div>
+      <div id="productList" class="product-grid"></div>
+    </section>
+
+    <section id="gearPage" class="page">
+      <button class="back-link" data-page="homePage">← Vissza</button>
+      <h1>Saját felszerelés</h1>
+
+      <div class="tabs">
+        <button id="inventoryTab" class="tab active">Inventory</button>
+        <button id="rodsTab" class="tab">Botok</button>
+      </div>
+
+      <div id="inventoryPanel">
+        <div class="inventory-toolbar">
+          <button id="selectModeButton" class="primary-button">＋ Select mód</button>
+          <button id="assembledToggle" class="secondary-button">Összeszerelt felszerelések</button>
+        </div>
+
+        <section id="selectPanel" class="select-panel hidden">
+          <h2>Új felszerelés összeállítása</h2>
+          <p class="muted">Válassz ki egy Inventoryban lévő gumihalat és egy horgot. Mindkettőből 1 darabot használ fel a párosítás.</p>
+
+          <label for="selectFish">Gumihal</label>
+          <select id="selectFish">
+            <option value="">Válassz gumihalat</option>
+          </select>
+
+          <label for="selectHook">Horog</label>
+          <select id="selectHook">
+            <option value="">Válassz horgot</option>
+          </select>
+
+          <label for="assembledName">Felszerelt név</label>
+          <input id="assembledName" type="text" placeholder="Pl. Zöld gumihal 10 g jigfejjel">
+
+          <div class="select-actions">
+            <button id="cancelSelectButton" class="secondary-button">Mégse</button>
+            <button id="createAssemblyButton" class="primary-button">Összepárosítás</button>
+          </div>
+          <p id="selectMessage" class="form-message"></p>
+        </section>
+
+        <section id="assembledPanel" class="hidden">
+          <div class="section-heading">Összepárosított felszerelések</div>
+          <div class="filters">
+            <input id="assembledSearch" type="search" placeholder="Keresés felszerelt név alapján...">
+          </div>
+          <div id="assembledList" class="product-grid"></div>
+        </section>
+
+        <section id="normalInventoryPanel">
+          <div class="section-heading">Különálló termékek az Inventoryban</div>
+          <div id="inventoryList" class="product-grid"></div>
+        </section>
+      </div>
+
+      <div id="rodsPanel" class="hidden">
+        <button id="addRodButton" class="primary-button">＋ Új bot hozzáadása</button>
+        <div id="rodList" class="rod-grid"></div>
+      </div>
+    </section>
+
+    <section id="shopPage" class="page">
+      <button class="back-link" data-page="homePage">← Vissza</button>
+      <h1>Bevásárlólista</h1>
+      <p class="muted">A termékeket az Inventoryban található cetli ikonnal adhatod hozzá.</p>
+      <div id="shoppingList" class="product-grid"></div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav">
+    <button id="navBack" aria-label="Vissza">‹</button>
+    <button id="navHome" aria-label="Kezdőlap">⌂</button>
+    <button id="navForward" aria-label="Előre">›</button>
+  </nav>
+
+  <dialog id="quantityModal" class="modal">
+    <form id="quantityForm">
+      <h2>Hozzáadás az Inventoryhoz</h2>
+      <p id="quantityProductName"></p>
+      <label for="quantityInput">Darabszám</label>
+      <input id="quantityInput" type="number" min="1" value="1" required>
+      <div class="modal-actions">
+        <button type="button" class="secondary-button" data-close="quantityModal">Mégse</button>
+        <button type="submit" class="primary-button">Hozzáadás</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="rodModal" class="modal">
+    <form id="rodForm">
+      <h2 id="rodModalTitle">Új bot</h2>
+      <label>Bot neve<input id="rodName" required></label>
+      <label>Fénykép<input id="rodPhoto" type="file" accept="image/*"></label>
+      <label>Bot márkája<input id="rodBrand"></label>
+      <label>Bot típusa<input id="rodType"></label>
+      <label>Hossza<input id="rodLength" placeholder="pl. 240 cm"></label>
+      <label>Dobósúlya<input id="rodWeight" placeholder="pl. 10–30 g"></label>
+      <label>Orsó márkája<input id="reelBrand"></label>
+      <label>Orsó típusa<input id="reelType"></label>
+      <label>Orsó mérete<input id="reelSize"></label>
+      <div class="modal-actions">
+        <button type="button" class="secondary-button" data-close="rodModal">Mégse</button>
+        <button type="submit" class="primary-button">Mentés</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="hotspotModal" class="modal">
+    <form id="hotspotForm">
+      <h2>Képpont adatainak megadása</h2>
+      <label>Megnevezés<input id="hotspotName" placeholder="pl. Orsó"></label>
+      <label>Leírás<textarea id="hotspotDescription" rows="3"></textarea></label>
+      <div class="modal-actions">
+        <button type="button" class="secondary-button" data-close="hotspotModal">Mégse</button>
+        <button type="submit" class="primary-button">Mentés</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="app.js"></script>
+</body>
+</html>

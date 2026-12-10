@@ -1,7 +1,6 @@
 // ==========================================
 // PE-CA – TELJES ALKALMAZÁS
 // Inventory + Select mód + méret- és márkaszűrő
-// + Horgásznaptár
 // ==========================================
 
 const $ = id => document.getElementById(id);
@@ -10,8 +9,7 @@ const STORAGE = {
   inventory: "peca_inventory",
   shopping: "peca_shopping",
   rods: "peca_rods",
-  assemblies: "peca_assemblies",
-  fishing: "peca_fishing"
+  assemblies: "peca_assemblies"
 };
 
 function read(key) {
@@ -30,7 +28,6 @@ let inventory = read(STORAGE.inventory);
 let shopping = read(STORAGE.shopping);
 let rods = read(STORAGE.rods);
 let assemblies = read(STORAGE.assemblies);
-let fishingRecords = read(STORAGE.fishing);
 
 let selectedProduct = null;
 let editingRodId = null;
@@ -39,10 +36,6 @@ let previousCategoryPage = "homePage";
 
 let historyStack = ["homePage"];
 let historyIndex = 0;
-
-// Horgásznaptár változók
-let calendarDate = new Date();
-let pendingFishingRecord = null;
 
 // ==========================================
 // KATEGÓRIÁK
@@ -137,7 +130,7 @@ const spinningSubcategories = {
     "Fox"
   ],
   "Woblerek": [
-    "Woblerek"
+    "Wobblerek"
   ],
   "Előkék": [
     "Fluorokarbon",
@@ -153,7 +146,9 @@ const spinningSubcategories = {
 
 const products = [
 
+  // ========================================
   // BERKLEY GUMIHALAK
+  // ========================================
 
   {
     id:"b1",
@@ -255,7 +250,9 @@ const products = [
     url:"https://jadabo.com/berkley-powerbait-cullshad-125cm-4pcs-mixpack-clearwater-gumihal-p115199"
   },
 
+  // ========================================
   // REIVA – 10 CM
+  // ========================================
 
   {
     id:"r1",
@@ -291,7 +288,9 @@ const products = [
     url:"https://www.walterland.net/termek/reiva-flat-minnow-shad-10cm-pearl-dot"
   },
 
+  // ========================================
   // REIVA – 12,5 CM
+  // ========================================
 
   {
     id:"r4",
@@ -327,7 +326,9 @@ const products = [
     url:"https://www.walterland.net/termek/reiva-flat-minnow-shad-125cm-pearl-dot"
   },
 
+  // ========================================
   // REIVA – 14 CM
+  // ========================================
 
   {
     id:"r7",
@@ -363,36 +364,39 @@ const products = [
     url:"https://www.walterland.net/termek/reiva-zander-flash-shad-15-cm-feher"
   },
 
+  // ========================================
   // ZSINÓROK
+  // ========================================
 
   {
     id:"z1",
-    fishingStyle:"Feeder",
     name:"8X-es fonott zsinór 0.16",
     brand:"Daiwa",
     category:"Zsinórok",
-    subcategory:"Főzsinór – Fonott",
+    subcategory:"Fonott",
+    fishingStyles:["Feeder", "Pergetés"],
     image:"fonottdaiwa.png",
     description:"Daiwa J-Braid X8 Dark Green 0.16mm",
     url:"https://jadabo.com/daiwa-j-braid-x8-dark-green-016mm-900kg-150m-p37378"
   },
   {
     id:"z2",
-    fishingStyle:"Feeder",
     name:"Shimano Kairiki 8+",
     brand:"Shimano",
     category:"Zsinórok",
-    subcategory:"Főzsinór – Fonott",
+    subcategory:"Fonott",
+    fishingStyles:["Feeder", "Pergetés"],
     image:"fonottshimano.png",
     description:"Shimano Kairiki 8+ 150m Mantis Green 0.16mm",
     url:"https://www.halcatraz.hu/webaruhaz/zsinorok/fonott/shimano-fonott-zsinor/34209/shimano-kairiki-8-150m-mantis-green-0-16mm-shimano-kairiki-fonott-pergeto-zsinor-0-16mm"
   },
 
+  // ========================================
   // JIGFEJEK
+  // ========================================
 
   {
     id:"j1",
-    fishingStyle:"Pergetés",
     name:"Reiva jigfej 5 gramm 4/0",
     brand:"Reiva",
     category:"Horgok",
@@ -403,7 +407,6 @@ const products = [
   },
   {
     id:"j2",
-    fishingStyle:"Pergetés",
     name:"Reiva jigfej 7 gramm 5/0",
     brand:"Reiva",
     category:"Horgok",
@@ -414,7 +417,6 @@ const products = [
   },
   {
     id:"j3",
-    fishingStyle:"Pergetés",
     name:"Reiva jigfej 10 gramm 5/0",
     brand:"Reiva",
     category:"Horgok",
@@ -425,7 +427,6 @@ const products = [
   },
   {
     id:"j4",
-    fishingStyle:"Pergetés",
     name:"Reiva jigfej 5 gramm 6/0",
     brand:"Reiva",
     category:"Horgok",
@@ -436,7 +437,6 @@ const products = [
   },
   {
     id:"j5",
-    fishingStyle:"Pergetés",
     name:"Reiva jigfej 7 gramm 6/0",
     brand:"Reiva",
     category:"Horgok",
@@ -447,7 +447,6 @@ const products = [
   },
   {
     id:"j6",
-    fishingStyle:"Pergetés",
     name:"Reiva X-Force 10g Jig Head",
     brand:"Reiva",
     category:"Horgok",
@@ -576,196 +575,124 @@ function showCategoryProducts(category, subcategories) {
   const filters = $("filterArea");
   filters.innerHTML = "";
 
+  // Kereső
   const search = document.createElement("input");
   search.type = "search";
   search.placeholder = "Keresés a termékek között...";
   filters.appendChild(search);
 
-  const fishingStyle = previousCategoryPage === "feederPage"
-    ? "Feeder"
-    : previousCategoryPage === "spinningPage"
-      ? "Pergetés"
-      : "";
-
-  const availableProducts = products.filter(product => {
-    if (product.category !== category) return false;
-    if (fishingStyle && product.fishingStyle && product.fishingStyle !== fishingStyle) {
-      return false;
-    }
-    return true;
-  });
-
+  // Alkategória
   let subSelect = null;
-  if (subcategories.length && category !== "Horgok" && category !== "Gumihalak") {
+
+  if (subcategories.length) {
     subSelect = document.createElement("select");
+
     subSelect.innerHTML =
       `<option value="">Minden alkategória</option>` +
-      subcategories.map(value =>
-        `<option value="${escapeHTML(value)}">${escapeHTML(value)}</option>`
+      subcategories.map(s =>
+        `<option value="${escapeHTML(s)}">${escapeHTML(s)}</option>`
       ).join("");
+
     filters.appendChild(subSelect);
   }
 
-  let activeFilterTab = category === "Horgok" ? "type" : "brand";
-  const selectedTypes = new Set();
-  const selectedHookSizes = new Set();
-  const selectedBrands = new Set();
-  const selectedFishSizes = new Set();
+  // Márkaszűrő
+  let brandSelect = null;
 
-  const filterTabs = document.createElement("div");
-  filterTabs.className = "filter-tabs";
+  if (category === "Gumihalak") {
+    brandSelect = document.createElement("select");
 
-  const filterOptions = document.createElement("div");
-  filterOptions.className = "filter-options";
+    brandSelect.innerHTML = `
+      <option value="">Minden márka</option>
+      <option value="Berkley">Berkley</option>
+      <option value="Reiva">Reiva</option>
+      <option value="Fox">Fox</option>
+    `;
 
-  function getHookSize(product) {
-    const source = `${product.name || ""} ${product.description || ""}`;
-    const matches = [...source.matchAll(/(?:^|\s)(\d+\s*\/\s*\d+|\d+\s*g(?:ramm)?)(?=\s|$|[,–-])/gi)];
-    return matches.map(match => match[1].replace(/\s/g, ""));
+    filters.appendChild(brandSelect);
   }
 
-  function getValues(field, extraGetter = null) {
-    const values = new Set();
-    availableProducts.forEach(product => {
-      if (extraGetter) {
-        extraGetter(product).forEach(value => values.add(value));
-      } else if (product[field]) {
-        values.add(product[field]);
-      }
-    });
-    return [...values].sort((a, b) => a.localeCompare(b, "hu", {numeric:true}));
-  }
+  // ÚJ: MÉRETSZŰRŐ
+  let sizeSelect = null;
 
-  function createTabButton(label, key) {
-    const button = document.createElement("button");
-    button.type = "button";
-    button.className = `filter-tab${activeFilterTab === key ? " active" : ""}`;
-    button.textContent = label;
-    button.addEventListener("click", () => {
-      activeFilterTab = key;
-      renderFilterTabs();
-      renderFilterOptions();
-    });
-    return button;
-  }
+  if (category === "Gumihalak") {
+    sizeSelect = document.createElement("select");
 
-  function renderFilterTabs() {
-    filterTabs.innerHTML = "";
-    if (category === "Horgok") {
-      filterTabs.append(
-        createTabButton("Típus", "type"),
-        createTabButton("Méret", "hookSize")
-      );
-    } else if (category === "Gumihalak") {
-      filterTabs.append(
-        createTabButton("Márka", "brand"),
-        createTabButton("Méret", "fishSize")
-      );
-    }
-  }
+    sizeSelect.innerHTML = `
+      <option value="">Minden méret</option>
+      <option value="10 cm">10 cm</option>
+      <option value="12,5 cm">12,5 cm</option>
+      <option value="14 cm">14 cm</option>
+      <option value="15 cm">15 cm</option>
+    `;
 
-  function renderFilterOptions() {
-    filterOptions.innerHTML = "";
-    let values = [];
-    let selected = null;
-
-    if (category === "Horgok" && activeFilterTab === "type") {
-      values = getValues("subcategory");
-      selected = selectedTypes;
-    } else if (category === "Horgok" && activeFilterTab === "hookSize") {
-      values = getValues(null, product => getHookSize(product));
-      selected = selectedHookSizes;
-    } else if (category === "Gumihalak" && activeFilterTab === "brand") {
-      values = getValues("brand");
-      selected = selectedBrands;
-    } else if (category === "Gumihalak" && activeFilterTab === "fishSize") {
-      values = getValues("size");
-      selected = selectedFishSizes;
-    }
-
-    if (!values.length) {
-      filterOptions.innerHTML = `<span class="filter-empty">Ehhez a szűrőhöz még nincs választható adat.</span>`;
-      return;
-    }
-
-    values.forEach(value => {
-      const label = document.createElement("label");
-      label.className = "filter-option";
-
-      const checkbox = document.createElement("input");
-      checkbox.type = "checkbox";
-      checkbox.checked = selected.has(value);
-      checkbox.addEventListener("change", () => {
-        if (checkbox.checked) selected.add(value);
-        else selected.delete(value);
-        update();
-      });
-
-      const text = document.createElement("span");
-      text.textContent = value;
-      label.append(checkbox, text);
-      filterOptions.appendChild(label);
-    });
-
-    const clearButton = document.createElement("button");
-    clearButton.type = "button";
-    clearButton.className = "filter-clear";
-    clearButton.textContent = "Szűrő törlése";
-    clearButton.addEventListener("click", () => {
-      selected.clear();
-      renderFilterOptions();
-      update();
-    });
-    filterOptions.appendChild(clearButton);
-  }
-
-  if (category === "Horgok" || category === "Gumihalak") {
-    filters.append(filterTabs, filterOptions);
-    renderFilterTabs();
-    renderFilterOptions();
+    filters.appendChild(sizeSelect);
   }
 
   function update() {
     const term = search.value.toLocaleLowerCase("hu");
     const sub = subSelect?.value || "";
+    const brand = brandSelect?.value || "";
+    const size = sizeSelect?.value || "";
 
-    let list = [...availableProducts];
+    const fishingStyle =
+      previousCategoryPage === "feederPage"
+        ? "Feeder"
+        : "Pergetés";
 
-    if (sub) list = list.filter(product => product.subcategory === sub);
+    let list = products.filter(p =>
+      p.category === category &&
+      (
+        !p.fishingStyles ||
+        p.fishingStyles.includes(fishingStyle)
+      )
+    );
 
-    if (category === "Horgok") {
-      if (selectedTypes.size) {
-        list = list.filter(product => selectedTypes.has(product.subcategory));
-      }
-      if (selectedHookSizes.size) {
-        list = list.filter(product =>
-          getHookSize(product).some(size => selectedHookSizes.has(size))
-        );
-      }
+    if (sub) {
+      list = list.filter(p => {
+        if (
+          fishingStyle === "Feeder" &&
+          sub === "Főzsinór – Fonott"
+        ) {
+          return p.subcategory === "Fonott";
+        }
+
+        return p.subcategory === sub;
+      });
     }
 
-    if (category === "Gumihalak") {
-      if (selectedBrands.size) {
-        list = list.filter(product => selectedBrands.has(product.brand));
-      }
-      if (selectedFishSizes.size) {
-        list = list.filter(product => selectedFishSizes.has(product.size));
-      }
+    if (brand) {
+      list = list.filter(p =>
+        p.brand === brand
+      );
+    }
+
+    if (size) {
+      list = list.filter(p =>
+        p.size === size
+      );
     }
 
     if (term) {
-      list = list.filter(product =>
-        `${product.name} ${product.description || ""} ${product.brand || ""} ${product.size || ""}`
+      list = list.filter(p =>
+        `${p.name} ${p.description || ""} ${p.brand || ""} ${p.size || ""}`
           .toLocaleLowerCase("hu")
           .includes(term)
       );
     }
 
-    renderProductCards($("productList"), list, "catalog");
+    renderProductCards(
+      $("productList"),
+      list,
+      "catalog"
+    );
   }
 
   search.addEventListener("input", update);
   subSelect?.addEventListener("change", update);
+  brandSelect?.addEventListener("change", update);
+  sizeSelect?.addEventListener("change", update);
+
   update();
 }
 
@@ -781,11 +708,6 @@ const backpackIcon = `
 <svg viewBox="0 0 24 24" aria-hidden="true">
   <path d="M5 8.5 7 5h10l2 3.5v11H5z"/>
   <path d="M5 8.5h14M9 5l1 3.5M15 5l-1 3.5M9 12h6"/>
-</svg>`;
-
-const trashIcon = `
-<svg viewBox="0 0 24 24" aria-hidden="true">
-  <path d="M4 7h16M9 7V4h6v3M7 7l1 13h8l1-13M10 11v5M14 11v5"/>
 </svg>`;
 
 const noteIcon = `
@@ -875,9 +797,6 @@ function renderProductCards(container, list, mode) {
           </span>
           <button class="icon-button"
             title="Darabszám növelése">＋</button>
-          <button class="icon-button danger trash-button"
-            title="A teljes mennyiség törlése"
-            aria-label="Teljes mennyiség törlése">${trashIcon}</button>
         </div>`;
 
       const buttons = card.querySelectorAll("button");
@@ -892,10 +811,6 @@ function renderProductCards(container, list, mode) {
 
       buttons[2].addEventListener("click", () =>
         changeQuantity(product.id, 1)
-      );
-
-      buttons[3].addEventListener("click", () =>
-        deleteInventoryItem(product.id)
       );
     }
 
@@ -931,1033 +846,641 @@ function renderProductCards(container, list, mode) {
 // INVENTORY
 // ==========================================
 
-let activeQuantityId = null;
+function openQuantity(product) {
+  selectedProduct = product;
 
-function openQuantity(id) {
-  activeQuantityId = id;
+  $("quantityProductName").textContent = product.name;
+  $("quantityInput").value = 1;
 
-  const item = inventory.find(entry => entry.id === id);
-  if (!item) return;
-
-  const quantityInput = document.getElementById("quantityInput");
-  const quantityModal = document.getElementById("quantityModal");
-
-  if (quantityInput) {
-    quantityInput.value = item.quantity || 1;
-  }
-
-  if (quantityModal) {
-    quantityModal.showModal();
-  }
+  $("quantityModal").showModal();
 }
 
-const quantityForm = document.getElementById("quantityForm");
+$("quantityForm").addEventListener("submit", event => {
+  event.preventDefault();
 
-if (quantityForm) {
-  quantityForm.addEventListener("submit", event => {
-    event.preventDefault();
+  if (!selectedProduct) return;
 
-    if (activeQuantityId === null) return;
+  const amount = Math.max(
+    1,
+    parseInt($("quantityInput").value, 10) || 1
+  );
 
-    const quantityInput = document.getElementById("quantityInput");
-    const quantity = Math.max(1, Number(quantityInput?.value) || 1);
-
-    const item = inventory.find(entry => entry.id === activeQuantityId);
-
-    if (item) {
-      item.quantity = quantity;
-      save(STORAGE.inventory, inventory);
-      renderInventory();
-    }
-
-    document.getElementById("quantityModal")?.close();
-    activeQuantityId = null;
-  });
-}
-
-function changeQuantity(id, amount) {
-  const item = inventory.find(entry => entry.id === id);
-  if (!item) return;
-
-  item.quantity = Math.max(1, (Number(item.quantity) || 1) + amount);
-
-  save(STORAGE.inventory, inventory);
-  renderInventory();
-}
-
-function deleteInventoryItem(id) {
-  const item = inventory.find(entry => entry.id === id);
-  if (!item) return;
-
-  if (!confirm(`Biztosan törlöd a következő terméket: ${item.name}?`)) {
-    return;
-  }
-
-  inventory = inventory.filter(entry => entry.id !== id);
-
-  save(STORAGE.inventory, inventory);
-  renderInventory();
-}
-
-function addToShopping(id) {
-  const item = inventory.find(entry => entry.id === id);
-  if (!item) return;
-
-  const existing = shopping.find(entry => entry.name === item.name);
+  const existing = inventory.find(x =>
+    x.id === selectedProduct.id
+  );
 
   if (existing) {
-    existing.quantity = (Number(existing.quantity) || 1) + 1;
+    existing.quantity += amount;
   } else {
-    shopping.push({
-      id: Date.now(),
-      name: item.name,
-      quantity: 1,
-      category: item.category || ""
+    inventory.push({
+      ...selectedProduct,
+      quantity: amount
     });
   }
 
-  save(STORAGE.shopping, shopping);
-  renderShopping();
+  save(STORAGE.inventory, inventory);
 
-  const button = document.querySelector(
-    `[data-shopping-id="${id}"]`
-  );
+  $("quantityModal").close();
+  selectedProduct = null;
 
-  if (button) {
-    button.classList.add("active");
-    setTimeout(() => button.classList.remove("active"), 500);
+  renderInventory();
+  updateSelectOptions();
+});
+
+function changeQuantity(id, amount) {
+  const item = inventory.find(x => x.id === id);
+  if (!item) return;
+
+  const reserved = assemblies.reduce((sum, assembly) => {
+    let count = 0;
+
+    if (assembly.fishId === id) count++;
+    if (assembly.hookId === id) count++;
+
+    return sum + count;
+  }, 0);
+
+  const nextQuantity = item.quantity + amount;
+
+  if (nextQuantity < reserved) return;
+
+  item.quantity = nextQuantity;
+
+  if (item.quantity <= 0) {
+    inventory = inventory.filter(x => x.id !== id);
+  }
+
+  save(STORAGE.inventory, inventory);
+
+  renderInventory();
+  updateSelectOptions();
+}
+
+function addToShopping(product) {
+  if (!shopping.some(x => x.id === product.id)) {
+    shopping.push({ ...product });
+    save(STORAGE.shopping, shopping);
+    renderShopping();
   }
 }
 
 function renderInventory() {
-  const container = document.getElementById("inventoryList");
-  if (!container) return;
+  renderProductCards(
+    $("inventoryList"),
+    inventory,
+    "inventory"
+  );
 
-  if (!inventory.length) {
-    container.innerHTML = `
-      <div class="empty-state">
-        <p>Még nincs termék a leltárban.</p>
-      </div>
-    `;
-    return;
-  }
-
-  container.innerHTML = inventory.map(item => `
-    <div class="product-card inventory-card">
-      <div class="product-info">
-        <h3>${escapeHTML(item.name || "")}</h3>
-        <p>${escapeHTML(item.category || "")}</p>
-      </div>
-
-      <div class="card-actions">
-        <button
-          class="icon-button"
-          type="button"
-          data-action="shopping"
-          data-id="${item.id}"
-          aria-label="Hozzáadás a bevásárlólistához"
-          title="Bevásárlólistához adás"
-        >📝</button>
-
-        <button
-          class="icon-button"
-          type="button"
-          data-action="decrease"
-          data-id="${item.id}"
-          aria-label="Mennyiség csökkentése"
-        >−</button>
-
-        <span class="quantity">${Number(item.quantity) || 1}</span>
-
-        <button
-          class="icon-button"
-          type="button"
-          data-action="increase"
-          data-id="${item.id}"
-          aria-label="Mennyiség növelése"
-        >+</button>
-
-        <button
-          class="icon-button"
-          type="button"
-          data-action="delete"
-          data-id="${item.id}"
-          aria-label="Termék törlése"
-        >🗑️</button>
-      </div>
-    </div>
-  `).join("");
-
-  container.querySelectorAll("button[data-action]").forEach(button => {
-    button.addEventListener("click", () => {
-      const id = Number(button.dataset.id);
-
-      switch (button.dataset.action) {
-        case "shopping":
-          addToShopping(id);
-          break;
-        case "decrease":
-          changeQuantity(id, -1);
-          break;
-        case "increase":
-          changeQuantity(id, 1);
-          break;
-        case "delete":
-          deleteInventoryItem(id);
-          break;
-      }
-    });
-  });
+  updateSelectOptions();
 }
-
-
-// ==========================================
-// SHOPPING LIST
-// ==========================================
 
 function renderShopping() {
-  const container = document.getElementById("shoppingList");
-  if (!container) return;
+  renderProductCards(
+    $("shoppingList"),
+    shopping,
+    "shopping"
+  );
 
   if (!shopping.length) {
-    container.innerHTML = `
-      <div class="empty-state">
-        <p>A bevásárlólista jelenleg üres.</p>
-      </div>
-    `;
-    return;
+    $("shoppingList").innerHTML =
+      `<div class="empty-state">A bevásárlólista jelenleg üres.</div>`;
   }
-
-  container.innerHTML = shopping.map(item => `
-    <div class="shopping-item" data-id="${item.id}">
-      <div class="shopping-item-info">
-        <span>${escapeHTML(item.name || "")}</span>
-        <small>${Number(item.quantity) || 1} db</small>
-      </div>
-
-      <button
-        class="icon-button"
-        type="button"
-        data-remove-shopping="${item.id}"
-        aria-label="Eltávolítás"
-      >🗑️</button>
-    </div>
-  `).join("");
-
-  container.querySelectorAll("[data-remove-shopping]").forEach(button => {
-    button.addEventListener("click", () => {
-      const id = Number(button.dataset.removeShopping);
-
-      shopping = shopping.filter(item => item.id !== id);
-      save(STORAGE.shopping, shopping);
-      renderShopping();
-    });
-  });
 }
 
-
 // ==========================================
-// SELECT MÓD – GUMIHALAK ÉS HORGOK
+// SELECT MÓD
 // ==========================================
 
-let selectedLure = null;
-let selectedHook = null;
+$("selectModeButton").addEventListener("click", () => {
+  $("selectPanel").classList.toggle("hidden");
+  $("selectMessage").textContent = "";
+  updateSelectOptions();
+});
+
+$("cancelSelectButton").addEventListener("click", () => {
+  $("selectPanel").classList.add("hidden");
+  $("selectMessage").textContent = "";
+});
+
+$("assembledToggle").addEventListener("click", () => {
+  const panel = $("assembledPanel");
+  panel.classList.toggle("hidden");
+
+  if (!panel.classList.contains("hidden")) {
+    $("normalInventoryPanel").classList.add("hidden");
+    renderAssemblies();
+  } else {
+    $("normalInventoryPanel").classList.remove("hidden");
+  }
+});
+
+function getFishItems() {
+  return inventory.filter(item =>
+    item.category === "Gumihalak" &&
+    item.quantity > 0
+  );
+}
+
+function getHookItems() {
+  return inventory.filter(item =>
+    item.category === "Horgok" &&
+    item.quantity > 0
+  );
+}
 
 function updateSelectOptions() {
-  const lureContainer = document.getElementById("lureOptions");
-  const hookContainer = document.getElementById("hookOptions");
+  const fishSelect = $("selectFish");
+  const hookSelect = $("selectHook");
 
-  if (!lureContainer || !hookContainer) return;
+  if (!fishSelect || !hookSelect) return;
 
-  const lures = products.filter(product =>
-    product.category === "gumihal" ||
-    product.category === "Gumihal"
-  );
+  const previousFish = fishSelect.value;
+  const previousHook = hookSelect.value;
 
-  const hooks = products.filter(product =>
-    product.category === "jigfej" ||
-    product.category === "Jigfej"
-  );
+  fishSelect.innerHTML =
+    `<option value="">Válassz gumihalat</option>`;
 
-  lureContainer.innerHTML = lures.map(item => `
-    <button
-      type="button"
-      class="select-option ${selectedLure === item.id ? "selected" : ""}"
-      data-lure-id="${item.id}"
-    >
-      ${escapeHTML(item.name)}
-    </button>
-  `).join("");
+  hookSelect.innerHTML =
+    `<option value="">Válassz horgot</option>`;
 
-  hookContainer.innerHTML = hooks.map(item => `
-    <button
-      type="button"
-      class="select-option ${selectedHook === item.id ? "selected" : ""}"
-      data-hook-id="${item.id}"
-    >
-      ${escapeHTML(item.name)}
-    </button>
-  `).join("");
+  getFishItems().forEach(item => {
+    const option = document.createElement("option");
 
-  lureContainer.querySelectorAll("[data-lure-id]").forEach(button => {
-    button.addEventListener("click", () => {
-      selectedLure = Number(button.dataset.lureId);
-      updateSelectOptions();
-    });
+    option.value = item.id;
+    option.textContent =
+      `${item.name} – ${item.quantity} db`;
+
+    fishSelect.appendChild(option);
   });
 
-  hookContainer.querySelectorAll("[data-hook-id]").forEach(button => {
-    button.addEventListener("click", () => {
-      selectedHook = Number(button.dataset.hookId);
-      updateSelectOptions();
-    });
+  getHookItems().forEach(item => {
+    const option = document.createElement("option");
+
+    option.value = item.id;
+    option.textContent =
+      `${item.name} – ${item.quantity} db`;
+
+    hookSelect.appendChild(option);
   });
+
+  if ([...fishSelect.options].some(o =>
+    o.value === previousFish
+  )) {
+    fishSelect.value = previousFish;
+  }
+
+  if ([...hookSelect.options].some(o =>
+    o.value === previousHook
+  )) {
+    hookSelect.value = previousHook;
+  }
 }
 
-function saveAssembly() {
-  if (!selectedLure || !selectedHook) {
-    alert("Válassz ki egy gumihalat és egy horgot!");
+$("createAssemblyButton").addEventListener("click", () => {
+  const fishId = $("selectFish").value;
+  const hookId = $("selectHook").value;
+  const name = $("assembledName").value.trim();
+
+  const message = $("selectMessage");
+  message.textContent = "";
+
+  if (!fishId || !hookId) {
+    message.textContent =
+      "Válassz ki egy gumihalat és egy horgot!";
     return;
   }
 
-  const lure = products.find(item => item.id === selectedLure);
-  const hook = products.find(item => item.id === selectedHook);
+  if (!name) {
+    message.textContent =
+      "Adj nevet az összeszerelt felszerelésnek!";
+    $("assembledName").focus();
+    return;
+  }
 
-  if (!lure || !hook) return;
+  const fish = inventory.find(x => x.id === fishId);
+  const hook = inventory.find(x => x.id === hookId);
+
+  if (!fish || !hook ||
+      fish.quantity < 1 ||
+      hook.quantity < 1) {
+    message.textContent =
+      "Valamelyik termékből nincs elegendő készlet.";
+    return;
+  }
+
+  fish.quantity -= 1;
+  hook.quantity -= 1;
+
+  inventory = inventory.filter(item =>
+    item.quantity > 0
+  );
 
   assemblies.push({
-    id: Date.now(),
-    lureId: lure.id,
-    lureName: lure.name,
+    id: `assembly-${Date.now()}-${Math.random().toString(16).slice(2)}`,
+    name,
+    fishId: fish.id,
     hookId: hook.id,
+    fishName: fish.name,
     hookName: hook.name,
+    fishImage: fish.image || "",
+    hookImage: hook.image || "",
+    fishDescription: fish.description || "",
+    hookDescription: hook.description || "",
     createdAt: new Date().toISOString()
   });
 
+  save(STORAGE.inventory, inventory);
   save(STORAGE.assemblies, assemblies);
 
-  selectedLure = null;
-  selectedHook = null;
+  $("assembledName").value = "";
+  $("selectFish").value = "";
+  $("selectHook").value = "";
 
+  renderInventory();
+  renderAssemblies();
   updateSelectOptions();
-  renderAssemblies();
-}
 
-function deleteAssembly(id) {
-  assemblies = assemblies.filter(item => item.id !== id);
-  save(STORAGE.assemblies, assemblies);
-  renderAssemblies();
-}
+  message.textContent =
+    "A felszerelés sikeresen összeállítva!";
+});
 
 function renderAssemblies() {
-  const container = document.getElementById("assembliesList");
-  if (!container) return;
+  const container = $("assembledList");
 
-  if (!assemblies.length) {
+  const search = $("assembledSearch").value
+    .trim()
+    .toLocaleLowerCase("hu");
+
+  container.innerHTML = "";
+
+  const filtered = assemblies.filter(item =>
+    item.name.toLocaleLowerCase("hu").includes(search)
+  );
+
+  if (!filtered.length) {
     container.innerHTML = `
       <div class="empty-state">
-        <p>Még nincs elmentett összeállítás.</p>
-      </div>
-    `;
+        ${assemblies.length
+          ? "Nincs ilyen nevű felszerelés."
+          : "Még nincs összepárosított felszerelésed."}
+      </div>`;
     return;
   }
 
-  container.innerHTML = assemblies.map(item => `
-    <div class="assembly-card">
-      <div>
-        <strong>${escapeHTML(item.lureName || "")}</strong>
-        <span> + </span>
-        <strong>${escapeHTML(item.hookName || "")}</strong>
+  filtered.forEach(assembly => {
+    const card = document.createElement("article");
+    card.className = "assembly-card";
+
+    const fishImage = assembly.fishImage
+      ? `<img src="${escapeHTML(assembly.fishImage)}"
+          alt="${escapeHTML(assembly.fishName)}"
+          onerror="this.style.display='none'">`
+      : "";
+
+    const hookImage = assembly.hookImage
+      ? `<img src="${escapeHTML(assembly.hookImage)}"
+          alt="${escapeHTML(assembly.hookName)}"
+          onerror="this.style.display='none'">`
+      : "";
+
+    card.innerHTML = `
+      <span class="assembly-badge">ÖSSZESZERELT</span>
+      <h3>${escapeHTML(assembly.name)}</h3>
+
+      <div class="assembly-parts">
+        <div class="assembly-part">
+          ${fishImage}
+          <strong>${escapeHTML(assembly.fishName)}</strong>
+          <small>Gumihal</small>
+        </div>
+
+        <div class="assembly-part">
+          ${hookImage}
+          <strong>${escapeHTML(assembly.hookName)}</strong>
+          <small>Horog</small>
+        </div>
       </div>
 
-      <button
-        class="icon-button"
-        type="button"
-        data-delete-assembly="${item.id}"
-        aria-label="Összeállítás törlése"
-      >🗑️</button>
-    </div>
-  `).join("");
+      <div class="assembly-actions">
+        <button class="icon-button danger"
+          title="Párosítás megszüntetése">↩</button>
+      </div>
+    `;
 
-  container.querySelectorAll("[data-delete-assembly]").forEach(button => {
-    button.addEventListener("click", () => {
-      deleteAssembly(Number(button.dataset.deleteAssembly));
-    });
+    card.querySelector("button").addEventListener("click", () =>
+      disassemble(assembly.id)
+    );
+
+    container.appendChild(card);
   });
 }
 
+$("assembledSearch").addEventListener("input", renderAssemblies);
 
-// ==========================================
-// LELTÁR ÉS BOTOK FÜLEK
-// ==========================================
+function disassemble(assemblyId) {
+  const assembly = assemblies.find(x =>
+    x.id === assemblyId
+  );
 
-document.querySelectorAll("[data-inventory-tab]").forEach(button => {
-  button.addEventListener("click", () => {
-    document.querySelectorAll("[data-inventory-tab]").forEach(tab => {
-      tab.classList.remove("active");
+  if (!assembly) return;
+
+  if (!confirm(
+    `Megszünteted ezt a párosítást?\n\n${assembly.name}\n\nA gumihal és a horog visszakerül az Inventoryba.`
+  )) return;
+
+  restoreInventoryProduct(assembly.fishId, assembly);
+  restoreInventoryProduct(assembly.hookId, assembly);
+
+  assemblies = assemblies.filter(x =>
+    x.id !== assemblyId
+  );
+
+  save(STORAGE.inventory, inventory);
+  save(STORAGE.assemblies, assemblies);
+
+  renderInventory();
+  renderAssemblies();
+}
+
+function restoreInventoryProduct(productId, assembly) {
+  let item = inventory.find(x => x.id === productId);
+
+  if (item) {
+    item.quantity += 1;
+    return;
+  }
+
+  const originalProduct = products.find(x =>
+    x.id === productId
+  );
+
+  if (originalProduct) {
+    inventory.push({
+      ...originalProduct,
+      quantity: 1
     });
+    return;
+  }
 
-    button.classList.add("active");
+  const isFish = assembly.fishId === productId;
 
-    document.querySelectorAll(".inventory-tab-content").forEach(panel => {
-      panel.classList.remove("active");
-    });
-
-    const target = document.getElementById(button.dataset.inventoryTab);
-    target?.classList.add("active");
+  inventory.push({
+    id: productId,
+    name: isFish ? assembly.fishName : assembly.hookName,
+    image: isFish ? assembly.fishImage : assembly.hookImage,
+    description: isFish
+      ? assembly.fishDescription
+      : assembly.hookDescription,
+    category: isFish ? "Gumihalak" : "Horgok",
+    subcategory: "",
+    quantity: 1
   });
+}
+
+// ==========================================
+// INVENTORY / BOTOK FÜLEK
+// ==========================================
+
+$("inventoryTab").addEventListener("click", () => {
+  $("inventoryTab").classList.add("active");
+  $("rodsTab").classList.remove("active");
+  $("inventoryPanel").classList.remove("hidden");
+  $("rodsPanel").classList.add("hidden");
 });
 
+$("rodsTab").addEventListener("click", () => {
+  $("rodsTab").classList.add("active");
+  $("inventoryTab").classList.remove("active");
+  $("rodsPanel").classList.remove("hidden");
+  $("inventoryPanel").classList.add("hidden");
+  renderRods();
+});
 
 // ==========================================
 // BOTOK
 // ==========================================
 
-let activeRodId = null;
+$("addRodButton").addEventListener("click", () =>
+  openRodModal()
+);
 
-function openRodModal(id = null) {
-  activeRodId = id;
+function openRodModal(rod = null) {
+  editingRodId = rod?.id || null;
 
-  const modal = document.getElementById("rodModal");
-  const form = document.getElementById("rodForm");
+  $("rodModalTitle").textContent =
+    rod ? "Bot szerkesztése" : "Új bot hozzáadása";
 
-  if (!modal || !form) return;
+  $("rodName").value = rod?.name || "";
+  $("rodBrand").value = rod?.brand || "";
+  $("rodType").value = rod?.type || "";
+  $("rodLength").value = rod?.length || "";
+  $("rodWeight").value = rod?.weight || "";
+  $("reelBrand").value = rod?.reelBrand || "";
+  $("reelType").value = rod?.reelType || "";
+  $("reelSize").value = rod?.reelSize || "";
+  $("rodPhoto").value = "";
 
-  form.reset();
-
-  const rod = id === null
-    ? null
-    : rods.find(item => item.id === id);
-
-  if (rod) {
-    const name = document.getElementById("rodName");
-    const length = document.getElementById("rodLength");
-    const weight = document.getElementById("rodWeight");
-    const description = document.getElementById("rodDescription");
-
-    if (name) name.value = rod.name || "";
-    if (length) length.value = rod.length || "";
-    if (weight) weight.value = rod.weight || "";
-    if (description) description.value = rod.description || "";
-  }
-
-  modal.showModal();
+  $("rodModal").showModal();
 }
 
-const rodForm = document.getElementById("rodForm");
+$("rodForm").addEventListener("submit", async event => {
+  event.preventDefault();
 
-if (rodForm) {
-  rodForm.addEventListener("submit", event => {
-    event.preventDefault();
+  const oldRod = rods.find(r =>
+    r.id === editingRodId
+  );
 
-    const name = document.getElementById("rodName")?.value.trim();
-    const length = document.getElementById("rodLength")?.value.trim();
-    const weight = document.getElementById("rodWeight")?.value.trim();
-    const description = document.getElementById("rodDescription")?.value.trim();
+  const file = $("rodPhoto").files[0];
+  let photo = oldRod?.photo || "";
 
-    if (!name) {
-      alert("Add meg a bot nevét!");
-      return;
-    }
+  if (file) {
+    photo = await new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result);
+      reader.onerror = reject;
+      reader.readAsDataURL(file);
+    });
+  }
 
-    if (activeRodId !== null) {
-      const rod = rods.find(item => item.id === activeRodId);
+  const rod = {
+    id: editingRodId || `rod-${Date.now()}`,
+    name: $("rodName").value.trim(),
+    brand: $("rodBrand").value.trim(),
+    type: $("rodType").value.trim(),
+    length: $("rodLength").value.trim(),
+    weight: $("rodWeight").value.trim(),
+    reelBrand: $("reelBrand").value.trim(),
+    reelType: $("reelType").value.trim(),
+    reelSize: $("reelSize").value.trim(),
+    photo,
+    hotspots: oldRod?.hotspots || []
+  };
 
-      if (rod) {
-        rod.name = name;
-        rod.length = length;
-        rod.weight = weight;
-        rod.description = description;
-      }
-    } else {
-      rods.push({
-        id: Date.now(),
-        name,
-        length,
-        weight,
-        description,
-        photos: [],
-        hotspots: []
+  if (oldRod) {
+    rods = rods.map(r =>
+      r.id === oldRod.id ? rod : r
+    );
+  } else {
+    rods.push(rod);
+  }
+
+  save(STORAGE.rods, rods);
+  $("rodModal").close();
+  renderRods();
+});
+
+function renderRods() {
+  const container = $("rodList");
+  container.innerHTML = "";
+
+  if (!rods.length) {
+    container.innerHTML =
+      `<div class="empty-state">Még nem adtál hozzá botot.</div>`;
+    return;
+  }
+
+  rods.forEach(rod => {
+    const card = document.createElement("article");
+    card.className = "rod-card";
+
+    card.innerHTML = `
+      <h3>${escapeHTML(rod.name)}</h3>
+
+      ${rod.photo ? `
+        <div class="rod-photo-wrap">
+          <img class="rod-photo" src="${rod.photo}"
+            alt="${escapeHTML(rod.name)}">
+          <div class="hotspot-layer"></div>
+        </div>` : `
+        <div class="empty-state">
+          Ehhez a bothoz még nincs fénykép.
+        </div>`}
+
+      <p><b>Bot:</b> ${escapeHTML(rod.brand)} ${escapeHTML(rod.type)}</p>
+      <p><b>Hossz:</b> ${escapeHTML(rod.length)}
+        · <b>Dobósúly:</b> ${escapeHTML(rod.weight)}</p>
+      <p><b>Orsó:</b> ${escapeHTML(rod.reelBrand)}
+        ${escapeHTML(rod.reelType)} ${escapeHTML(rod.reelSize)}</p>
+
+      <div class="hotspot-list"></div>
+
+      <div class="card-actions">
+        <button class="icon-button" data-edit>✎</button>
+        <button class="icon-button danger" data-delete>✕</button>
+      </div>
+    `;
+
+    const photoWrap = card.querySelector(".rod-photo-wrap");
+    const layer = card.querySelector(".hotspot-layer");
+
+    if (photoWrap && rod.hotspots) {
+      rod.hotspots.forEach(point => {
+        const marker = document.createElement("button");
+        marker.className = "hotspot";
+        marker.style.left = `${point.x}%`;
+        marker.style.top = `${point.y}%`;
+        marker.title = point.name;
+
+        marker.addEventListener("click", event => {
+          event.stopPropagation();
+          alert(
+            `${point.name}\n\n${point.description || ""}`
+          );
+        });
+
+        layer.appendChild(marker);
+
+        const label = document.createElement("button");
+        label.className = "hotspot-label";
+        label.textContent = point.name;
+
+        label.addEventListener("click", () =>
+          alert(
+            `${point.name}\n\n${point.description || ""}`
+          )
+        );
+
+        card.querySelector(".hotspot-list")
+          .appendChild(label);
+      });
+
+      photoWrap.addEventListener("click", event => {
+        if (event.target.classList.contains("hotspot")) return;
+
+        const rect = photoWrap.getBoundingClientRect();
+
+        const x =
+          ((event.clientX - rect.left) / rect.width) * 100;
+
+        const y =
+          ((event.clientY - rect.top) / rect.height) * 100;
+
+        selectedHotspot = {
+          rodId: rod.id,
+          x,
+          y
+        };
+
+        $("hotspotName").value = "";
+        $("hotspotDescription").value = "";
+
+        $("hotspotModal").showModal();
       });
     }
 
-    save(STORAGE.rods, rods);
+    card.querySelector("[data-edit]").addEventListener("click", () =>
+      openRodModal(rod)
+    );
 
-    document.getElementById("rodModal")?.close();
-    activeRodId = null;
+    card.querySelector("[data-delete]").addEventListener("click", () => {
+      if (confirm(`Biztosan törlöd ezt a botot: ${rod.name}?`)) {
+        rods = rods.filter(r => r.id !== rod.id);
+        save(STORAGE.rods, rods);
+        renderRods();
+      }
+    });
 
-    renderRods();
+    container.appendChild(card);
   });
 }
 
-function deleteRod(id) {
-  const rod = rods.find(item => item.id === id);
+$("hotspotForm").addEventListener("submit", event => {
+  event.preventDefault();
+
+  if (!selectedHotspot) return;
+
+  const rod = rods.find(r =>
+    r.id === selectedHotspot.rodId
+  );
+
   if (!rod) return;
 
-  if (!confirm(`Biztosan törlöd ezt a botot: ${rod.name}?`)) {
-    return;
-  }
+  rod.hotspots ||= [];
 
-  rods = rods.filter(item => item.id !== id);
+  rod.hotspots.push({
+    x: selectedHotspot.x,
+    y: selectedHotspot.y,
+    name: $("hotspotName").value.trim() || "Új pont",
+    description: $("hotspotDescription").value.trim()
+  });
+
   save(STORAGE.rods, rods);
+
+  $("hotspotModal").close();
+  selectedHotspot = null;
+
   renderRods();
-}
-
-function renderRods() {
-  const container = document.getElementById("rodsList");
-  if (!container) return;
-
-  if (!rods.length) {
-    container.innerHTML = `
-      <div class="empty-state">
-        <p>Még nincs hozzáadott horgászbot.</p>
-      </div>
-    `;
-    return;
-  }
-
-  container.innerHTML = rods.map(rod => `
-    <div class="rod-card">
-      <div class="rod-card-info">
-        <h3>${escapeHTML(rod.name || "")}</h3>
-        ${rod.length ? `<p>Hossz: ${escapeHTML(String(rod.length))}</p>` : ""}
-        ${rod.weight ? `<p>Dobósúly: ${escapeHTML(String(rod.weight))}</p>` : ""}
-        ${rod.description ? `<p>${escapeHTML(rod.description)}</p>` : ""}
-      </div>
-
-      <div class="card-actions">
-        <button
-          type="button"
-          class="icon-button"
-          data-edit-rod="${rod.id}"
-          aria-label="Bot szerkesztése"
-        >✏️</button>
-
-        <button
-          type="button"
-          class="icon-button"
-          data-delete-rod="${rod.id}"
-          aria-label="Bot törlése"
-        >🗑️</button>
-      </div>
-    </div>
-  `).join("");
-
-  container.querySelectorAll("[data-edit-rod]").forEach(button => {
-    button.addEventListener("click", () => {
-      openRodModal(Number(button.dataset.editRod));
-    });
-  });
-
-  container.querySelectorAll("[data-delete-rod]").forEach(button => {
-    button.addEventListener("click", () => {
-      deleteRod(Number(button.dataset.deleteRod));
-    });
-  });
-}
-
-
-// ==========================================
-// BOTOK – HOTSPOT ESEMÉNYEK
-// ==========================================
-
-document.addEventListener("click", event => {
-  const hotspotButton = event.target.closest("[data-hotspot-action]");
-  if (!hotspotButton) return;
-
-  const action = hotspotButton.dataset.hotspotAction;
-  const rodId = Number(hotspotButton.dataset.rodId);
-  const hotspotId = Number(hotspotButton.dataset.hotspotId);
-
-  const rod = rods.find(item => item.id === rodId);
-  if (!rod) return;
-
-  rod.hotspots = rod.hotspots || [];
-
-  if (action === "delete") {
-    rod.hotspots = rod.hotspots.filter(item => item.id !== hotspotId);
-    save(STORAGE.rods, rods);
-    renderRods();
-  }
 });
-
 
 // ==========================================
 // MODALOK BEZÁRÁSA
 // ==========================================
 
-document.querySelectorAll("dialog").forEach(modal => {
-  modal.addEventListener("click", event => {
-    if (event.target === modal) {
-      modal.close();
-    }
-  });
-});
-
-document.querySelectorAll("[data-close-modal]").forEach(button => {
-  button.addEventListener("click", () => {
-    const modal = button.closest("dialog");
-    modal?.close();
-  });
-});
-
-// ==========================================
-// HORGÁSZNAPTÁR – SEGÉDFÜGGVÉNYEK
-// ==========================================
-
-function localDateKey(date) {
-  const year = date.getFullYear();
-  const month = String(date.getMonth() + 1).padStart(2, "0");
-  const day = String(date.getDate()).padStart(2, "0");
-
-  return `${year}-${month}-${day}`;
-}
-
-function saveFishingRecords() {
-  save(STORAGE.fishing, fishingRecords);
-}
-
-function getFishingRecord(dateKey) {
-  return fishingRecords.find(record => record.date === dateKey);
-}
-
-function formatFishingDate(dateKey) {
-  const date = new Date(`${dateKey}T12:00:00`);
-
-  return date.toLocaleDateString("hu-HU", {
-    year: "numeric",
-    month: "long",
-    day: "numeric"
-  });
-}
-
-
-// ==========================================
-// NAPTÁR MEGJELENÍTÉSE
-// ==========================================
-
-function renderFishingCalendar() {
-  const grid = document.getElementById("calendarGrid");
-  const monthLabel = document.getElementById("calendarMonthLabel");
-
-  if (!grid || !monthLabel) return;
-
-  const year = calendarDate.getFullYear();
-  const month = calendarDate.getMonth();
-
-  const firstDay = new Date(year, month, 1);
-  const lastDay = new Date(year, month + 1, 0);
-
-  const todayKey = localDateKey(new Date());
-
-  monthLabel.textContent = firstDay.toLocaleDateString("hu-HU", {
-    year: "numeric",
-    month: "long"
-  });
-
-  grid.innerHTML = "";
-
-  const weekdays = ["H", "K", "Sze", "Cs", "P", "Szo", "V"];
-
-  weekdays.forEach(day => {
-    const element = document.createElement("div");
-    element.className = "calendar-weekday";
-    element.textContent = day;
-    grid.appendChild(element);
-  });
-
-  // Hétfő legyen a hét első napja.
-  const startOffset = (firstDay.getDay() + 6) % 7;
-
-  for (let i = 0; i < startOffset; i++) {
-    const empty = document.createElement("div");
-    empty.className = "calendar-day empty";
-    grid.appendChild(empty);
-  }
-
-  for (let day = 1; day <= lastDay.getDate(); day++) {
-    const date = new Date(year, month, day);
-    const dateKey = localDateKey(date);
-    const record = getFishingRecord(dateKey);
-
-    const isToday = dateKey === todayKey;
-    const isFuture = dateKey > todayKey;
-
-    const button = document.createElement("button");
-    button.type = "button";
-    button.className = "calendar-day";
-    button.textContent = day;
-
-    if (isToday) button.classList.add("today");
-    if (record) button.classList.add("has-record");
-    if (record?.caught) button.classList.add("has-catch");
-    if (isFuture) button.classList.add("future");
-
-    button.disabled = isFuture;
-
-    if (record) {
-      button.title = record.caught
-        ? "Horgászat – volt fogás"
-        : "Horgászat – nem volt fogás";
-    } else if (isToday) {
-      button.title = "Mai horgásznapló rögzítése";
-    } else {
-      button.title = "Erre a napra nincs naplóbejegyzés";
-    }
-
-    button.addEventListener("click", () => {
-      if (record) {
-        showFishingRecord(record);
-      } else if (isToday) {
-        openFishingModal();
-      }
-    });
-
-    grid.appendChild(button);
-  }
-
-  renderFishingHistory();
-}
-
-
-// ==========================================
-// ELŐZŐ / KÖVETKEZŐ HÓNAP
-// ==========================================
-
-document.getElementById("prevCalendarMonth")?.addEventListener("click", () => {
-  calendarDate = new Date(
-    calendarDate.getFullYear(),
-    calendarDate.getMonth() - 1,
-    1
+document.querySelectorAll("[data-close]").forEach(button => {
+  button.addEventListener("click", () =>
+    $(button.dataset.close).close()
   );
-
-  renderFishingCalendar();
 });
-
-document.getElementById("nextCalendarMonth")?.addEventListener("click", () => {
-  const nextMonth = new Date(
-    calendarDate.getFullYear(),
-    calendarDate.getMonth() + 1,
-    1
-  );
-
-  const currentMonth = new Date();
-  currentMonth.setDate(1);
-
-  // Jövőbeli hónapra ne lehessen továbblépni.
-  if (nextMonth > currentMonth) return;
-
-  calendarDate = nextMonth;
-  renderFishingCalendar();
-});
-
-
-// ==========================================
-// GPS ÉS IDŐJÁRÁS
-// ==========================================
-
-function getCurrentPosition() {
-  return new Promise((resolve, reject) => {
-    if (!navigator.geolocation) {
-      reject(new Error("A böngésző nem támogatja a GPS-helymeghatározást."));
-      return;
-    }
-
-    navigator.geolocation.getCurrentPosition(
-      position => resolve(position),
-      error => reject(error),
-      {
-        enableHighAccuracy: true,
-        timeout: 12000,
-        maximumAge: 60000
-      }
-    );
-  });
-}
-
-async function getFishingWeather(latitude, longitude) {
-  const url = new URL("https://api.open-meteo.com/v1/forecast");
-
-  url.searchParams.set("latitude", latitude);
-  url.searchParams.set("longitude", longitude);
-  url.searchParams.set(
-    "current",
-    "temperature_2m,wind_speed_10m,weather_code"
-  );
-  url.searchParams.set("timezone", "auto");
-
-  const response = await fetch(url);
-
-  if (!response.ok) {
-    throw new Error("Az időjárási adatok nem érhetők el.");
-  }
-
-  const data = await response.json();
-
-  if (!data.current) {
-    throw new Error("Nem érkezett időjárási adat.");
-  }
-
-  const current = data.current;
-
-  const weatherNames = {
-    0: "Derült",
-    1: "Többnyire derült",
-    2: "Részben felhős",
-    3: "Borult",
-    45: "Ködös",
-    48: "Zúzmarás köd",
-    51: "Enyhe szitálás",
-    53: "Szitálás",
-    55: "Erős szitálás",
-    61: "Enyhe eső",
-    63: "Eső",
-    65: "Erős eső",
-    71: "Enyhe havazás",
-    73: "Havazás",
-    75: "Erős havazás",
-    80: "Zápor",
-    81: "Erős zápor",
-    82: "Heves zápor",
-    95: "Zivatar",
-    96: "Zivatar jégesővel",
-    99: "Erős zivatar jégesővel"
-  };
-
-  const description =
-    weatherNames[current.weather_code] || "Ismeretlen időjárás";
-
-  return {
-    description,
-    temperature: current.temperature_2m,
-    windSpeed: current.wind_speed_10m
-  };
-}
-
-async function loadFishingLocationAndWeather() {
-  const locationField = document.getElementById("fishingLocation");
-  const weatherField = document.getElementById("fishingWeather");
-
-  if (locationField) locationField.value = "Helymeghatározás...";
-  if (weatherField) weatherField.value = "Időjárás lekérése...";
-
-  try {
-    const position = await getCurrentPosition();
-
-    const latitude = position.coords.latitude;
-    const longitude = position.coords.longitude;
-
-    if (locationField) {
-      locationField.value =
-        `${latitude.toFixed(5)}, ${longitude.toFixed(5)}`;
-    }
-
-    try {
-      const weather = await getFishingWeather(latitude, longitude);
-
-      const weatherText =
-        `${weather.description}, ${weather.temperature} °C, ` +
-        `szél: ${weather.windSpeed} km/h`;
-
-      if (weatherField) weatherField.value = weatherText;
-    } catch (error) {
-      if (weatherField) {
-        weatherField.value = "Az időjárás nem volt lekérhető.";
-      }
-    }
-  } catch (error) {
-    if (locationField) {
-      locationField.value = "A GPS-helymeghatározás nem sikerült.";
-    }
-
-    if (weatherField) {
-      weatherField.value = "Helyadat nélkül az időjárás nem kérhető le.";
-    }
-  }
-}
-
-
-// ==========================================
-// ÚJ HORGÁSZNAPLÓ MEGNYITÁSA
-// ==========================================
-
-function openFishingModal() {
-  const todayKey = localDateKey(new Date());
-
-  // Új bejegyzés kizárólag a mai napra készülhet.
-  const existingRecord = getFishingRecord(todayKey);
-
-  if (existingRecord) {
-    showFishingRecord(existingRecord);
-    return;
-  }
-
-  pendingFishingRecord = {
-    date: todayKey
-  };
-
-  const modal = document.getElementById("fishingModal");
-  const form = document.getElementById("fishingForm");
-
-  if (!modal || !form) return;
-
-  form.reset();
-
-  const catchDetails = document.getElementById("catchDetails");
-
-  if (catchDetails) {
-    catchDetails.hidden = true;
-  }
-
-  modal.showModal();
-
-  loadFishingLocationAndWeather();
-}
-
-
-// ==========================================
-// FOGÁS ADATAINAK MEGJELENÍTÉSE
-// ==========================================
-
-document.getElementById("fishingCaught")?.addEventListener("change", event => {
-  const catchDetails = document.getElementById("catchDetails");
-
-  if (catchDetails) {
-    catchDetails.hidden = !event.target.checked;
-  }
-});
-
-
-// ==========================================
-// HORGÁSZNAPLÓ MENTÉSE
-// ==========================================
-
-document.getElementById("fishingForm")?.addEventListener("submit", event => {
-  event.preventDefault();
-
-  if (!pendingFishingRecord) return;
-
-  const todayKey = localDateKey(new Date());
-
-  // Biztonsági ellenőrzés: régi napra nem mentünk új bejegyzést.
-  if (pendingFishingRecord.date !== todayKey) {
-    alert("Új horgásznaplót csak az aktuális napra rögzíthetsz.");
-    return;
-  }
-
-  const caught =
-    document.getElementById("fishingCaught")?.checked || false;
-
-  const catchDescription =
-    document.getElementById("catchDescription")?.value.trim() || "";
-
-  const note =
-    document.getElementById("fishingNote")?.value.trim() || "";
-
-  const location =
-    document.getElementById("fishingLocation")?.value.trim() || "";
-
-  const weather =
-    document.getElementById("fishingWeather")?.value.trim() || "";
-
-  const record = {
-    date: todayKey,
-    caught,
-    catchDescription: caught ? catchDescription : "",
-    note,
-    location,
-    weather,
-    createdAt: new Date().toISOString()
-  };
-
-  fishingRecords = fishingRecords.filter(
-    item => item.date !== todayKey
-  );
-
-  fishingRecords.push(record);
-
-  saveFishingRecords();
-
-  document.getElementById("fishingModal")?.close();
-
-  pendingFishingRecord = null;
-
-  renderFishingCalendar();
-});
-
-
-// ==========================================
-// KORÁBBI NAPLÓBEJEGYZÉS MEGTEKINTÉSE
-// ==========================================
-
-function showFishingRecord(record) {
-  if (!record) return;
-
-  const date = formatFishingDate(record.date);
-
-  const catchText = record.caught
-    ? `Volt fogás.\n${record.catchDescription || "Nincs megadott fogásadat."}`
-    : "Nem volt fogás.";
-
-  const details = [
-    date,
-    "",
-    catchText,
-    "",
-    record.note ? `Megjegyzés: ${record.note}` : "",
-    record.location ? `GPS: ${record.location}` : "",
-    record.weather ? `Időjárás: ${record.weather}` : ""
-  ].filter(Boolean);
-
-  alert(details.join("\n"));
-}
-
-
-// ==========================================
-// KORÁBBI HORGÁSZNAPOK LISTÁJA
-// ==========================================
-
-function renderFishingHistory() {
-  const container = document.getElementById("fishingHistory");
-  if (!container) return;
-
-  const sortedRecords = [...fishingRecords].sort((a, b) =>
-    b.date.localeCompare(a.date)
-  );
-
-  if (!sortedRecords.length) {
-    container.innerHTML = `
-      <div class="empty-state">
-        <p>Még nincs rögzített horgásznap.</p>
-      </div>
-    `;
-    return;
-  }
-
-  container.innerHTML = sortedRecords.map(record => `
-    <button
-      type="button"
-      class="fishing-history-item"
-      data-fishing-date="${record.date}"
-    >
-      <span class="fishing-history-date">
-        ${formatFishingDate(record.date)}
-      </span>
-
-      <span class="fishing-history-result">
-        ${record.caught ? "🎣 Volt fogás" : "Nem volt fogás"}
-      </span>
-    </button>
-  `).join("");
-
-  container.querySelectorAll("[data-fishing-date]").forEach(button => {
-    button.addEventListener("click", () => {
-      const record = getFishingRecord(button.dataset.fishingDate);
-      if (record) showFishingRecord(record);
-    });
-  });
-}
-
 
 // ==========================================
 // INDÍTÁS
@@ -1968,6 +1491,4 @@ renderShopping();
 renderRods();
 updateSelectOptions();
 renderAssemblies();
-renderFishingCalendar();
-
 showPage("homePage", false);

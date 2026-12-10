@@ -4,16 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#101a14">
-
-  <!-- iPhone alkalmazás beállításai -->
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="apple-mobile-web-app-title" content="PE-CA">
-
   <title>PE-CA</title>
-
-  <link rel="apple-touch-icon" href="iphone-icon.png">
-  <link rel="manifest" href="manifest.webmanifest">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -23,43 +14,28 @@
   </header>
 
   <main>
-    <!-- 1. KEZDŐLAP: főmenü -->
     <section id="homePage" class="page active">
       <h1>Kezdőlap</h1>
       <div class="tile-grid">
-        <button class="home-tile" data-page="feederPage">
-          <span>🎣</span><strong>Feeder</strong>
-        </button>
-        <button class="home-tile" data-page="spinningPage">
-          <span>🦈</span><strong>Pergetés</strong>
-        </button>
-        <button class="home-tile" data-page="gearPage">
-          <span>🪎</span><strong>Saját felszerelés</strong>
-        </button>
-        <button class="home-tile" data-page="shopPage">
-          <span>🛒</span><strong>Bevásárlólista</strong>
-        </button>
-        <button class="home-tile" data-page="calendarPage">
-          <span>📅</span><strong>Horgásznaptár</strong>
-        </button>
+        <button class="home-tile" data-page="feederPage"><span>🎣</span><strong>Feeder</strong></button>
+        <button class="home-tile" data-page="spinningPage"><span>🦈</span><strong>Pergetés</strong></button>
+        <button class="home-tile" data-page="gearPage"><span>🪎</span><strong>Saját felszerelés</strong></button>
+        <button class="home-tile" data-page="shopPage"><span>🛒</span><strong>Bevásárlólista</strong></button>
       </div>
     </section>
 
-    <!-- 2. FEEDER -->
     <section id="feederPage" class="page">
       <button class="back-link" data-page="homePage">← Vissza</button>
       <h1>Feeder</h1>
       <div id="feederCategories" class="category-grid"></div>
     </section>
 
-    <!-- 3. PERGETÉS -->
     <section id="spinningPage" class="page">
       <button class="back-link" data-page="homePage">← Vissza</button>
       <h1>Pergetés</h1>
       <div id="spinningCategories" class="category-grid"></div>
     </section>
 
-    <!-- 4. TERMÉKKATALÓGUS -->
     <section id="productsPage" class="page">
       <button class="back-link" id="productsBack">← Vissza</button>
       <h1 id="productsTitle">Termékek</h1>
@@ -67,7 +43,6 @@
       <div id="productList" class="product-grid"></div>
     </section>
 
-    <!-- 5. SAJÁT FELSZERELÉS -->
     <section id="gearPage" class="page">
       <button class="back-link" data-page="homePage">← Vissza</button>
       <h1>Saját felszerelés</h1>
@@ -80,18 +55,12 @@
       <div id="inventoryPanel">
         <div class="inventory-toolbar">
           <button id="selectModeButton" class="primary-button">＋ Select mód</button>
-          <button id="assembledToggle" class="secondary-button">
-            Összeszerelt felszerelések
-          </button>
+          <button id="assembledToggle" class="secondary-button">Összeszerelt felszerelések</button>
         </div>
 
-        <!-- Select mód -->
         <section id="selectPanel" class="select-panel hidden">
           <h2>Új felszerelés összeállítása</h2>
-          <p class="muted">
-            Válassz ki egy Inventoryban lévő gumihalat és egy horgot.
-            Mindkettőből 1 darabot használ fel a párosítás.
-          </p>
+          <p class="muted">Válassz ki egy Inventoryban lévő gumihalat és egy horgot. Mindkettőből 1 darabot használ fel a párosítás.</p>
 
           <label for="selectFish">Gumihal</label>
           <select id="selectFish">
@@ -104,126 +73,62 @@
           </select>
 
           <label for="assembledName">Felszerelt név</label>
-          <input id="assembledName" type="text"
-            placeholder="Pl. Zöld gumihal 10 g jigfejjel">
+          <input id="assembledName" type="text" placeholder="Pl. Zöld gumihal 10 g jigfejjel">
 
           <div class="select-actions">
             <button id="cancelSelectButton" class="secondary-button">Mégse</button>
-            <button id="createAssemblyButton" class="primary-button">
-              Összepárosítás
-            </button>
+            <button id="createAssemblyButton" class="primary-button">Összepárosítás</button>
           </div>
           <p id="selectMessage" class="form-message"></p>
         </section>
 
-        <!-- Összeszerelt felszerelések -->
         <section id="assembledPanel" class="hidden">
           <div class="section-heading">Összepárosított felszerelések</div>
           <div class="filters">
-            <input id="assembledSearch" type="search"
-              placeholder="Keresés felszerelt név alapján...">
+            <input id="assembledSearch" type="search" placeholder="Keresés felszerelt név alapján...">
           </div>
           <div id="assembledList" class="product-grid"></div>
         </section>
 
-        <!-- Inventory termékek -->
         <section id="normalInventoryPanel">
-          <div class="section-heading">
-            Különálló termékek az Inventoryban
-          </div>
+          <div class="section-heading">Különálló termékek az Inventoryban</div>
           <div id="inventoryList" class="product-grid"></div>
         </section>
       </div>
 
-      <!-- Botok -->
       <div id="rodsPanel" class="hidden">
-        <button id="addRodButton" class="primary-button">
-          ＋ Új bot hozzáadása
-        </button>
+        <button id="addRodButton" class="primary-button">＋ Új bot hozzáadása</button>
         <div id="rodList" class="rod-grid"></div>
       </div>
     </section>
 
-    <!-- 6. BEVÁSÁRLÓLISTA -->
     <section id="shopPage" class="page">
       <button class="back-link" data-page="homePage">← Vissza</button>
       <h1>Bevásárlólista</h1>
-      <p class="muted">
-        A termékeket az Inventoryban található cetli ikonnal adhatod hozzá.
-      </p>
+      <p class="muted">A termékeket az Inventoryban található cetli ikonnal adhatod hozzá.</p>
       <div id="shoppingList" class="product-grid"></div>
-    </section>
-
-    <!-- 7. HORGÁSZNAPTÁR -->
-    <section id="calendarPage" class="page">
-      <button class="back-link" data-page="homePage">← Vissza</button>
-      <h1>Horgásznaptár</h1>
-
-      <div class="fishing-calendar">
-        <div class="calendar-header">
-          <button id="calendarPrev" class="icon-button"
-            aria-label="Előző hónap">‹</button>
-
-          <h2 id="calendarMonthTitle"></h2>
-
-          <button id="calendarNext" class="icon-button"
-            aria-label="Következő hónap">›</button>
-        </div>
-
-        <div class="calendar-weekdays">
-          <span>H</span>
-          <span>K</span>
-          <span>Sze</span>
-          <span>Cs</span>
-          <span>P</span>
-          <span>Szo</span>
-          <span>V</span>
-        </div>
-
-        <div id="calendarDays" class="calendar-days"></div>
-      </div>
-
-      <div class="fishing-action">
-        <h2>Mai horgászat</h2>
-        <p id="fishingStatus" class="muted">
-          A mai nap még nincs rögzítve.
-        </p>
-        <button id="startFishingButton" class="primary-button">
-          🎣 Horgászat rögzítése
-        </button>
-      </div>
-
-      <div class="fishing-history-section">
-        <h2>Korábbi horgászatok</h2>
-        <div id="fishingHistory"></div>
-      </div>
     </section>
   </main>
 
-  <!-- 8. ALSÓ NAVIGÁCIÓ -->
   <nav class="bottom-nav">
     <button id="navBack" aria-label="Vissza">‹</button>
     <button id="navHome" aria-label="Kezdőlap">⌂</button>
     <button id="navForward" aria-label="Előre">›</button>
   </nav>
 
-  <!-- 9. INVENTORY MENNYISÉG ABLAK -->
   <dialog id="quantityModal" class="modal">
     <form id="quantityForm">
       <h2>Hozzáadás az Inventoryhoz</h2>
       <p id="quantityProductName"></p>
       <label for="quantityInput">Darabszám</label>
       <input id="quantityInput" type="number" min="1" value="1" required>
-
       <div class="modal-actions">
-        <button type="button" class="secondary-button"
-          data-close="quantityModal">Mégse</button>
+        <button type="button" class="secondary-button" data-close="quantityModal">Mégse</button>
         <button type="submit" class="primary-button">Hozzáadás</button>
       </div>
     </form>
   </dialog>
 
-  <!-- 10. BOT ADATAINAK ABLAKA -->
   <dialog id="rodModal" class="modal">
     <form id="rodForm">
       <h2 id="rodModalTitle">Új bot</h2>
@@ -236,77 +141,20 @@
       <label>Orsó márkája<input id="reelBrand"></label>
       <label>Orsó típusa<input id="reelType"></label>
       <label>Orsó mérete<input id="reelSize"></label>
-
       <div class="modal-actions">
-        <button type="button" class="secondary-button"
-          data-close="rodModal">Mégse</button>
+        <button type="button" class="secondary-button" data-close="rodModal">Mégse</button>
         <button type="submit" class="primary-button">Mentés</button>
       </div>
     </form>
   </dialog>
 
-  <!-- 11. BOT KÉPPONT ABLAKA -->
   <dialog id="hotspotModal" class="modal">
     <form id="hotspotForm">
       <h2>Képpont adatainak megadása</h2>
-      <label>
-        Megnevezés
-        <input id="hotspotName" placeholder="pl. Orsó">
-      </label>
-      <label>
-        Leírás
-        <textarea id="hotspotDescription" rows="3"></textarea>
-      </label>
-
+      <label>Megnevezés<input id="hotspotName" placeholder="pl. Orsó"></label>
+      <label>Leírás<textarea id="hotspotDescription" rows="3"></textarea></label>
       <div class="modal-actions">
-        <button type="button" class="secondary-button"
-          data-close="hotspotModal">Mégse</button>
-        <button type="submit" class="primary-button">Mentés</button>
-      </div>
-    </form>
-  </dialog>
-
-  <!-- 12. HORGÁSZAT RÖGZÍTÉSE -->
-  <dialog id="fishingModal" class="modal">
-    <form id="fishingForm">
-      <h2>Mai horgászat rögzítése</h2>
-
-      <p class="muted">
-        A helyadatot GPS segítségével kérjük le, az időjárást automatikusan
-        mentjük, ha az adatlekérés sikerül.
-      </p>
-
-      <div id="fishingWeatherStatus" class="weather-status">
-        Helyadat és időjárás lekérése folyamatban...
-      </div>
-
-      <label for="caughtFish">Fogtál halat?</label>
-      <select id="caughtFish" required>
-        <option value="no">Nem</option>
-        <option value="yes">Igen</option>
-      </select>
-
-      <div id="catchFields" class="hidden">
-        <label for="fishSpecies">
-          Halfaj
-          <input id="fishSpecies" type="text"
-            placeholder="Pl. süllő, csuka, ponty">
-        </label>
-
-        <label for="fishLength">
-          Hossz (cm)
-          <input id="fishLength" type="number" min="0" step="0.1">
-        </label>
-
-        <label for="fishWeight">
-          Súly (kg)
-          <input id="fishWeight" type="number" min="0" step="0.01">
-        </label>
-      </div>
-
-      <div class="modal-actions">
-        <button type="button" id="cancelFishing"
-          class="secondary-button">Mégse</button>
+        <button type="button" class="secondary-button" data-close="hotspotModal">Mégse</button>
         <button type="submit" class="primary-button">Mentés</button>
       </div>
     </form>

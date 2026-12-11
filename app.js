@@ -10,7 +10,8 @@ const STORAGE = {
   shopping: "peca_shopping",
   rods: "peca_rods",
   assemblies: "peca_assemblies",
-  customProducts: "peca_custom_products"
+  customProducts: "peca_custom_products",
+  calendar: "peca_calendar_days"
 };
 
 function read(key) {
@@ -31,6 +32,8 @@ let rods = read(STORAGE.rods);
 let assemblies = read(STORAGE.assemblies);
 let customProducts = read(STORAGE.customProducts);
 
+let calendarDays = read(STORAGE.calendar);
+let calendarYear = new Date().getFullYear();
 let editingProductId = null;
 let currentProductFishingStyle = "";
 let currentProductCategory = "";
@@ -1271,7 +1274,7 @@ function renderProductCards(container, list, mode) {
             <button class="icon-button"
               data-action="minus"
               title="Darabszám csökkentése">−</button>
-            <span class="quantity-box ${quantity > 2 ? "low" : ""}">
+            <span class="quantity-box ${quantity < 2 ? "low" : ""}">
               ${quantity}
             </span>
             <button class="icon-button"
@@ -2017,6 +2020,735 @@ document.querySelectorAll("[data-close]").forEach(button => {
 });
 
 // ==========================================
+// HORGÁSZNAPTÁR – ÉVES NÉZET
+// ==========================================
+
+const calendarMonthNames = [
+  "JANUÁR",
+  "FEBRUÁR",
+  "MÁRCIUS",
+  "ÁPRILIS",
+  "MÁJUS",
+  "JÚNIUS",
+  "JÚLIUS",
+  "AUGUSZTUS",
+  "SZEPTEMBER",
+  "OKTÓBER",
+  "NOVEMBER",
+  "DECEMBER"
+];
+
+const calendarWeekdays = [
+  "H",
+  "K",
+  "SZE",
+  "CS",
+  "P",
+  "SZO",
+  "V"
+];
+
+// Dátum egyedi azonosítója
+function calendarDateKey(year, month, day) {
+
+  return `${year}-${String(month + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+
+}
+
+
+// NAPTÁR MEGJELENÍTÉSE
+function renderFishingCalendar() {
+
+  const container = $("calendarMonths");
+
+  if (!container) return;
+
+  $("calendarYearLabel").textContent = calendarYear;
+
+  container.innerHTML = "";
+
+  // Mind a 12 hónap létrehozása
+  calendarMonthNames.forEach((monthName, monthIndex) => {
+
+    const monthCard = document.createElement("section");
+
+    monthCard.className = "calendar-month";
+
+
+    // Hónap neve
+    const heading = document.createElement("h2");
+
+    heading.className = "calendar-month-title";
+
+    heading.textContent = monthName;
+
+    monthCard.appendChild(heading);
+
+
+    // Napok rácsa
+    const grid = document.createElement("div");
+
+    grid.className = "calendar-days-grid";
+
+
+    // Hét napjai
+    calendarWeekdays.forEach(dayName => {
+
+      const weekday = document.createElement("span");
+
+      weekday.className = "calendar-weekday";
+
+      weekday.textContent = dayName;
+
+      grid.appendChild(weekday);
+
+    });
+
+
+    // Hónap első napja
+    const firstDay = new Date(
+      calendarYear,
+      monthIndex,
+      1
+    );
+
+    // Hónap napjainak száma
+    const daysInMonth = new Date(
+      calendarYear,
+      monthIndex + 1,
+      0
+    ).getDate();
+
+
+    // Hétfő legyen az első nap
+    const mondayFirstOffset =
+      (firstDay.getDay() + 6) % 7;
+
+
+    // Üres helyek a hónap elején
+    for (
+      let blank = 0;
+      blank < mondayFirstOffset;
+      blank++
+    ) {
+
+      const empty = document.createElement("span");
+
+      empty.className = "calendar-day-empty";
+
+      grid.appendChild(empty);
+
+    }
+
+
+    // Hónap napjainak létrehozása
+    for (
+      let day = 1;
+      day <= daysInMonth;
+      day++
+    ) {
+
+      const key = calendarDateKey(
+        calendarYear,
+        monthIndex,
+        day
+      );
+
+      const dateButton = document.createElement("button");
+
+      dateButton.type = "button";
+
+      dateButton.className = "calendar-day";
+
+      dateButton.textContent = day;
+
+      dateButton.setAttribute(
+        "aria-label",
+        `${calendarYear}. ${monthIndex + 1}. ${day}.`
+      );
+
+      dateButton.setAttribute(
+        "aria-pressed",
+        calendarDays.includes(key) ? "true" : "false"
+      );
+
+
+      // Már kijelölt dátum
+      if (calendarDays.includes(key)) {
+
+        dateButton.classList.add("selected");
+
+      }
+
+
+      // Mai nap kiemelése
+      const today = new Date();
+
+      if (
+        today.getFullYear() === calendarYear &&
+        today.getMonth() === monthIndex &&
+        today.getDate() === day
+      ) {
+
+        dateButton.classList.add("today");
+
+      }
+
+
+      // KATTINTÁS A DÁTUMRA
+      dateButton.addEventListener("click", () => {
+
+        if (calendarDays.includes(key)) {
+
+          // Kijelölés megszüntetése
+          calendarDays = calendarDays.filter(
+            date => date !== key
+          );
+
+        } else {
+
+          // Új dátum kijelölése
+          calendarDays.push(key);
+
+        }
+
+
+        // Mentés a telefon tárhelyére
+        save(
+          STORAGE.calendar,
+          calendarDays
+        );
+
+
+        // Naptár frissítése
+        renderFishingCalendar();
+
+      });
+
+
+      grid.appendChild(dateButton);
+
+    }
+
+
+    monthCard.appendChild(grid);
+
+    container.appendChild(monthCard);
+
+  });
+
+
+  // Megjelölt napok száma
+  const count = calendarDays.length;
+
+  $("calendarMarkedCount").textContent =
+    `${count} megjelölt nap`;
+
+}
+
+
+// ELŐZŐ ÉV
+$("calendarPrevYear")?.addEventListener("click", () => {
+
+  calendarYear--;
+
+  renderFishingCalendar();
+
+});
+
+
+// KÖVETKEZŐ ÉV
+$("calendarNextYear")?.addEventListener("click", () => {
+
+  calendarYear++;
+
+  renderFishingCalendar();
+
+});
+
+
+// ==========================================
+// PE-CA – VALÓS IDEJŰ IDŐJÁRÁS
+// Open-Meteo API
+// ==========================================
+
+const WEATHER_STORAGE = "peca_weather_location";
+
+let weatherLocation = null;
+let latestWeatherData = null;
+let selectedTipSpecies = "";
+
+// ------------------------------------------
+// IDŐJÁRÁSI IKONOK
+// ------------------------------------------
+
+function getWeatherInfo(code) {
+
+  if (code === 0)
+    return { icon: "☀️", text: "Derült idő" };
+
+  if ([1, 2].includes(code))
+    return { icon: "🌤️", text: "Enyhén felhős" };
+
+  if (code === 3)
+    return { icon: "☁️", text: "Borult idő" };
+
+  if ([45, 48].includes(code))
+    return { icon: "🌫️", text: "Ködös idő" };
+
+  if ([51, 53, 55, 56, 57].includes(code))
+    return { icon: "🌦️", text: "Szitálás" };
+
+  if ([61, 63, 65, 66, 67, 80, 81, 82].includes(code))
+    return { icon: "🌧️", text: "Esős idő" };
+
+  if ([71, 73, 75, 77, 85, 86].includes(code))
+    return { icon: "❄️", text: "Havas idő" };
+
+  if ([95, 96, 99].includes(code))
+    return { icon: "⛈️", text: "Zivatar" };
+
+  return { icon: "🌤️", text: "Változó idő" };
+}
+
+// ------------------------------------------
+// SZÉLIRÁNY
+// ------------------------------------------
+
+function getWindDirection(degrees) {
+
+  const directions = [
+    "É", "ÉK", "K", "DK",
+    "D", "DNy", "Ny", "ÉNy"
+  ];
+
+  return directions[
+    Math.round(degrees / 45) % 8
+  ];
+}
+
+// ------------------------------------------
+// TELEPÜLÉS KERESÉSE
+// ------------------------------------------
+
+async function searchWeatherCity(city) {
+
+  if (!city.trim()) {
+    alert("Adj meg egy településnevet!");
+    return;
+  }
+
+  const message = $("weatherLocationMessage");
+
+  message.textContent = "Település keresése...";
+
+  try {
+
+    const url =
+      "https://geocoding-api.open-meteo.com/v1/search?" +
+      new URLSearchParams({
+        name: city,
+        count: 5,
+        language: "hu",
+        format: "json"
+      });
+
+    const response = await fetch(url);
+
+    if (!response.ok)
+      throw new Error("A településkeresés nem sikerült.");
+
+    const data = await response.json();
+
+    if (!data.results || !data.results.length) {
+      message.textContent = "Nem található ilyen település.";
+      return;
+    }
+
+    // Ha több találat van, az elsőt használjuk.
+    // Később választható találati listát is készíthetünk.
+    const result = data.results[0];
+
+    const location = {
+      latitude: result.latitude,
+      longitude: result.longitude,
+      name: result.name,
+      country: result.country || ""
+    };
+
+    setWeatherLocation(location);
+
+  } catch (error) {
+
+    message.textContent =
+      "Hiba történt a település keresésekor.";
+
+    console.error(error);
+  }
+}
+
+// ------------------------------------------
+// GPS HELYMEGHATÁROZÁS
+// ------------------------------------------
+
+function getWeatherGPS() {
+
+  const message = $("weatherLocationMessage");
+
+  if (!navigator.geolocation) {
+
+    message.textContent =
+      "A böngésző nem támogatja a helymeghatározást.";
+
+    return;
+  }
+
+  message.textContent =
+    "Helymeghatározás folyamatban...";
+
+  navigator.geolocation.getCurrentPosition(
+
+    async position => {
+
+      const latitude = position.coords.latitude;
+      const longitude = position.coords.longitude;
+
+      try {
+
+        const url =
+          "https://geocoding-api.open-meteo.com/v1/reverse?" +
+          new URLSearchParams({
+            latitude,
+            longitude,
+            language: "hu",
+            format: "json"
+          });
+
+        const response = await fetch(url);
+        const data = await response.json();
+
+        const result = data.results?.[0];
+
+        setWeatherLocation({
+
+          latitude,
+          longitude,
+
+          name: result?.name || "Aktuális helyzetem",
+
+          country: result?.country || ""
+
+        });
+
+      } catch {
+
+        setWeatherLocation({
+
+          latitude,
+          longitude,
+
+          name: "Aktuális helyzetem",
+          country: ""
+
+        });
+
+      }
+
+    },
+
+    error => {
+
+      message.textContent =
+        error.code === 1
+          ? "A helymeghatározást nem engedélyezted."
+          : "Nem sikerült meghatározni a helyzetedet.";
+
+    },
+
+    {
+      enableHighAccuracy: true,
+      timeout: 15000,
+      maximumAge: 300000
+    }
+
+  );
+}
+
+// ------------------------------------------
+// HELYSZÍN MENTÉSE
+// ------------------------------------------
+
+function setWeatherLocation(location) {
+
+  weatherLocation = location;
+
+  localStorage.setItem(
+    WEATHER_STORAGE,
+    JSON.stringify(location)
+  );
+
+  $("weatherLocationMessage").textContent =
+    "Kiválasztott helyszín: " + location.name;
+
+  loadWeather();
+}
+
+// ------------------------------------------
+// IDŐJÁRÁS LEKÉRÉSE
+// ------------------------------------------
+
+async function loadWeather() {
+
+  if (!weatherLocation) return;
+
+  const message = $("weatherLocationMessage");
+
+  message.textContent = "Időjárási adatok frissítése...";
+
+  try {
+
+    const params = new URLSearchParams({
+
+      latitude: weatherLocation.latitude,
+      longitude: weatherLocation.longitude,
+
+      current: [
+        "temperature_2m",
+        "relative_humidity_2m",
+        "apparent_temperature",
+        "precipitation",
+        "weather_code",
+        "cloud_cover",
+        "pressure_msl",
+        "wind_speed_10m",
+        "wind_direction_10m",
+        "uv_index"
+      ].join(","),
+
+      hourly: [
+        "temperature_2m",
+        "precipitation_probability",
+        "weather_code"
+      ].join(","),
+
+      forecast_days: "2",
+      timezone: "auto"
+
+    });
+
+    const response = await fetch(
+      "https://api.open-meteo.com/v1/forecast?" +
+      params
+    );
+
+    if (!response.ok)
+      throw new Error("Időjárási API hiba.");
+
+    const data = await response.json();
+
+	latestWeatherData = data;
+
+	renderWeather(data);
+
+	renderFishingTip();
+
+    message.textContent =
+      "Helyszín: " +
+      weatherLocation.name +
+      (weatherLocation.country
+        ? ", " + weatherLocation.country
+        : "");
+
+    $("weatherUpdated").textContent =
+      "Utolsó frissítés: " +
+      new Date().toLocaleTimeString("hu-HU", {
+        hour: "2-digit",
+        minute: "2-digit"
+      });
+
+  } catch (error) {
+
+    message.textContent =
+      "Nem sikerült betölteni az időjárási adatokat.";
+
+    console.error(error);
+  }
+}
+
+// ------------------------------------------
+// IDŐJÁRÁS MEGJELENÍTÉSE
+// ------------------------------------------
+
+function renderWeather(data) {
+
+  const current = data.current;
+
+  const weather = getWeatherInfo(
+    current.weather_code
+  );
+
+  $("weatherLocationName").textContent =
+    weatherLocation.name;
+
+  $("weatherTemperature").textContent =
+    Math.round(current.temperature_2m) + "°C";
+
+  $("weatherDescription").textContent =
+    weather.text;
+
+  $("weatherIcon").textContent =
+    weather.icon;
+
+  $("weatherFeelsLike").textContent =
+    Math.round(current.apparent_temperature) + "°C";
+
+  $("weatherWind").textContent =
+    current.wind_speed_10m + " km/h";
+
+  $("weatherWindDirection").textContent =
+    getWindDirection(current.wind_direction_10m);
+
+  $("weatherHumidity").textContent =
+    current.relative_humidity_2m + "%";
+
+  $("weatherRain").textContent =
+    current.precipitation + " mm";
+
+  $("weatherClouds").textContent =
+    current.cloud_cover + "%";
+
+  $("weatherPressure").textContent =
+    current.pressure_msl + " hPa";
+
+  $("weatherUV").textContent =
+    current.uv_index;
+
+  renderHourlyWeather(data.hourly);
+}
+
+// ------------------------------------------
+// KÖVETKEZŐ 24 ÓRA
+// ------------------------------------------
+
+function renderHourlyWeather(hourly) {
+
+  const container = $("weatherHourly");
+
+  container.innerHTML = "";
+
+  const now = new Date();
+
+  const currentHour = hourly.time.findIndex(time =>
+    new Date(time).getTime() >= now.getTime() - 60000
+  );
+
+  const start = Math.max(0, currentHour);
+
+  const end = Math.min(
+    start + 24,
+    hourly.time.length
+  );
+
+  for (let i = start; i < end; i++) {
+
+    const weather = getWeatherInfo(
+      hourly.weather_code[i]
+    );
+
+    const card = document.createElement("div");
+
+    card.className = "weather-hour-card";
+
+    const time = new Date(hourly.time[i]);
+
+    card.innerHTML = `
+
+      <span>
+        ${time.toLocaleTimeString("hu-HU", {
+          hour: "2-digit",
+          minute: "2-digit"
+        })}
+      </span>
+
+      <strong>${weather.icon}</strong>
+
+      <b>${Math.round(hourly.temperature_2m[i])}°</b>
+
+      <small>
+        ${hourly.precipitation_probability[i] ?? 0}%
+      </small>
+
+    `;
+
+    container.appendChild(card);
+  }
+}
+
+// ------------------------------------------
+// ESEMÉNYEK
+// ------------------------------------------
+
+$("weatherSearchButton").addEventListener(
+  "click",
+  () => searchWeatherCity($("weatherCity").value)
+);
+
+$("weatherCity").addEventListener("keydown", event => {
+
+  if (event.key === "Enter") {
+    searchWeatherCity($("weatherCity").value);
+  }
+
+});
+
+$("weatherGpsButton").addEventListener(
+  "click",
+  getWeatherGPS
+);
+
+// ------------------------------------------
+// IDŐJÁRÁS INDÍTÁSA
+// ------------------------------------------
+
+function initWeather() {
+
+  const saved = localStorage.getItem(
+    WEATHER_STORAGE
+  );
+
+  if (saved) {
+
+    try {
+
+      weatherLocation = JSON.parse(saved);
+
+      loadWeather();
+
+      return;
+
+    } catch {
+
+      localStorage.removeItem(WEATHER_STORAGE);
+
+    }
+
+  }
+
+  // Első használatkor GPS-t kérünk.
+  getWeatherGPS();
+}
+
+// Automatikus frissítés 15 percenként.
+setInterval(() => {
+
+  if (weatherLocation) {
+    loadWeather();
+  }
+
+}, 15 * 60 * 1000);
+
+
+// ==========================================
 // INDÍTÁS
 // ==========================================
 
@@ -2026,5 +2758,6 @@ renderShopping();
 renderRods();
 updateSelectOptions();
 renderAssemblies();
+renderFishingCalendar();
 showPage("homePage", false);
-
+initWeather();

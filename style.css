@@ -887,3 +887,407 @@ select:focus {
 .inventory-actions .note {
   color: var(--green-light);
 }
+
+/* ==========================================
+   PE-CA – TIPP A NAPRA
+   ========================================== */
+
+#tipApp {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-top: 16px;
+}
+
+/* Időjárás, halfajválasztó és eredmény kártyák */
+
+.tip-weather-card,
+.tip-selection-card,
+.tip-result-card {
+  min-width: 0;
+  padding: 17px;
+  background: linear-gradient(145deg, #1d3023, #142019);
+  border: 1px solid var(--border);
+  border-radius: 15px;
+}
+
+.tip-weather-card h2,
+.tip-selection-card h2 {
+  margin: 0 0 14px;
+  color: var(--text);
+}
+
+.tip-weather-card > p {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+/* Időjárási adatok */
+
+.tip-weather-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 9px;
+  margin: 14px 0;
+}
+
+.tip-weather-item {
+  min-width: 0;
+  padding: 12px;
+  background: #101a13;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+
+.tip-weather-item span {
+  display: block;
+  color: var(--muted);
+  font-size: 12px;
+  margin-bottom: 6px;
+}
+
+.tip-weather-item strong {
+  display: block;
+  font-size: 17px;
+  overflow-wrap: anywhere;
+}
+
+#tipRefreshWeather {
+  width: 100%;
+  margin-top: 5px;
+}
+
+/* Halfajválasztó */
+
+.tip-fish-buttons {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.tip-fish-button {
+  min-width: 0;
+  padding: 13px 5px;
+  color: var(--text);
+  background: #101a13;
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  font-size: 14px;
+  font-weight: bold;
+  transition: background .2s, border-color .2s;
+}
+
+.tip-fish-button.active {
+  color: white;
+  background: #285d38;
+  border-color: var(--green);
+}
+
+.tip-fish-button:active {
+  transform: scale(.97);
+}
+
+/* Ajánlási kártya */
+
+.tip-result-card h2 {
+  margin: 0 0 14px;
+  color: var(--green-light);
+  line-height: 1.4;
+}
+
+.tip-result-card h3 {
+  margin: 0 0 8px;
+  font-size: 15px;
+  color: var(--green-light);
+}
+
+.tip-result-card p {
+  color: var(--muted);
+  line-height: 1.5;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+
+.tip-result-section {
+  padding: 13px 0;
+  border-bottom: 1px solid var(--border);
+}
+
+.tip-result-section:last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+
+.tip-result-section:first-child {
+  padding-top: 0;
+}
+
+.tip-result-section p:last-child {
+  margin-bottom: 0;
+}
+
+.tip-highlight {
+  color: var(--text) !important;
+  font-size: 16px !important;
+  font-weight: bold;
+}
+
+/* Bizonyossági jelzés */
+
+.tip-confidence {
+  display: inline-block;
+  padding: 5px 9px;
+  margin-top: 7px;
+  border-radius: 20px;
+  background: #285d38;
+  color: #c5f0d0;
+  font-size: 11px;
+  font-weight: bold;
+}
+
+/* Kiegészítő választók */
+
+.tip-extra-controls {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+  margin-top: 15px;
+}
+
+.tip-extra-controls label {
+  display: block;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.tip-extra-controls select {
+  display: block;
+  margin-top: 6px;
+}
+
+/* Figyelmeztetések */
+
+.tip-disclaimer {
+  padding: 12px;
+  margin-top: 12px;
+  background: #101a13;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.tip-error {
+  color: #ffaaaa !important;
+}
+
+/* ==========================================
+   TIPP – MOBIL ÉS TABLET
+   ========================================== */
+
+@media (min-width: 650px) {
+  .tip-weather-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .tip-extra-controls {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (max-width: 360px) {
+  .tip-fish-button {
+    font-size: 12px;
+    padding: 11px 3px;
+  }
+
+  .tip-weather-card,
+  .tip-selection-card,
+  .tip-result-card {
+    padding: 13px;
+  }
+
+  .tip-weather-item strong {
+    font-size: 15px;
+  }
+}
+
+/* ==========================================
+   HORGÁSZNAPTÁR – ÉVES NÉZET
+   ========================================== */
+
+.calendar-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 22px;
+  margin: 4px 0 12px;
+  padding: 10px;
+  background: linear-gradient(145deg, #1d3023, #142019);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+.calendar-toolbar strong {
+  min-width: 76px;
+  text-align: center;
+  font-size: 21px;
+  color: var(--green-light);
+}
+
+.calendar-year-button {
+  width: 38px;
+  height: 38px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: #24352a;
+  color: var(--text);
+  font-size: 25px;
+  line-height: 1;
+}
+
+.calendar-instruction {
+  margin: 0 0 15px;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.45;
+  text-align: center;
+}
+
+.calendar-months {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.calendar-month {
+  min-width: 0;
+  padding: 9px 7px 10px;
+  background: linear-gradient(145deg, #1d3023, #142019);
+  border: 1px solid var(--border);
+  border-radius: 11px;
+}
+
+.calendar-month-title {
+  margin: 0 0 8px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid #526657;
+  color: var(--text);
+  font-size: 12px;
+  text-align: center;
+  letter-spacing: .4px;
+}
+
+.calendar-days-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  justify-items: center;
+  align-items: center;
+  row-gap: 5px;
+}
+
+.calendar-weekday {
+  width: 100%;
+  color: var(--muted);
+  font-size: 9px;
+  font-weight: 700;
+  text-align: center;
+  padding-bottom: 3px;
+}
+
+.calendar-day-empty,
+.calendar-day {
+  width: 25px;
+  height: 25px;
+}
+
+.calendar-day {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 2px solid transparent;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--text);
+  font-size: 11px;
+  line-height: 1;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.calendar-day.selected {
+  border-color: #ed5555;
+  color: #fff;
+  font-weight: 800;
+}
+
+.calendar-day.today:not(.selected) {
+  border-color: var(--green-light);
+  color: var(--green-light);
+}
+
+.calendar-day:active {
+  background: #ed555533;
+}
+
+.calendar-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 14px;
+  padding: 12px;
+  background: #17231a;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.calendar-summary strong {
+  color: var(--text);
+}
+
+.calendar-legend {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.calendar-legend i {
+  display: inline-block;
+  width: 17px;
+  height: 17px;
+  border: 2px solid #ed5555;
+  border-radius: 50%;
+}
+
+/* KISEBB KÉPERNYŐK */
+
+@media (max-width: 380px) {
+
+  .calendar-months {
+    gap: 7px;
+  }
+
+  .calendar-month {
+    padding: 8px 4px;
+  }
+
+  .calendar-day-empty,
+  .calendar-day {
+    width: 22px;
+    height: 22px;
+  }
+
+  .calendar-day {
+    font-size: 10px;
+  }
+
+  .calendar-weekday {
+    font-size: 8px;
+  }
+
+}

@@ -1,3 +1,4 @@
+
 :root {
   --bg: #0c120e;
   --panel: #17231a;
@@ -142,7 +143,6 @@ h2 {
   align-items: center;
   justify-content: center;
   gap: 12px;
-  transition: .18s;
 }
 
 .home-tile span {
@@ -152,12 +152,6 @@ h2 {
 .home-tile strong,
 .category-tile strong {
   font-size: 16px;
-}
-
-.home-tile:active,
-.category-tile:active {
-  transform: scale(.96);
-  border-color: var(--green);
 }
 
 .category-tile {
@@ -221,14 +215,6 @@ h2 {
   color: var(--text);
   background: var(--panel2);
   font-size: 27px;
-  transition: .15s;
-}
-
-.bottom-nav button:active,
-.icon-button:active {
-  background: var(--green);
-  color: #061008;
-  transform: scale(.9);
 }
 
 /* ==========================================
@@ -323,12 +309,6 @@ select:focus {
   min-width: 38px;
   height: 38px;
   font-size: 19px;
-  transition: .16s;
-}
-
-.icon-button:active {
-  background: var(--green);
-  color: #071109;
 }
 
 .icon-button.danger {
@@ -340,6 +320,7 @@ select:focus {
    ========================================== */
 
 .catalog-actions {
+  flex-wrap: wrap;
   justify-content: center;
 }
 
@@ -353,7 +334,6 @@ select:focus {
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: .2s;
 }
 
 .inventory-add-button svg {
@@ -364,12 +344,6 @@ select:focus {
   stroke-width: 1.8;
   stroke-linecap: round;
   stroke-linejoin: round;
-}
-
-.inventory-add-button:active {
-  background: var(--green);
-  color: #071109;
-  transform: scale(.92);
 }
 
 /* ==========================================
@@ -391,12 +365,6 @@ select:focus {
   stroke-width: 1.8;
   stroke-linecap: round;
   stroke-linejoin: round;
-}
-
-.icon-button.note:active {
-  background: var(--green);
-  color: #071109;
-  transform: scale(.9);
 }
 
 /* ==========================================
@@ -460,12 +428,6 @@ select:focus {
 .secondary-button {
   background: #344238;
   color: var(--text);
-}
-
-.primary-button:active,
-.secondary-button:active {
-  transform: scale(.97);
-  filter: brightness(1.15);
 }
 
 /* ==========================================
@@ -674,6 +636,38 @@ select:focus {
 }
 
 /* ==========================================
+   SAJÁT TERMÉK HOZZÁADÁSA
+   ========================================== */
+
+.custom-product-add-button {
+  width: 100%;
+  min-height: 44px;
+  margin-bottom: 4px;
+  grid-column: 1 / -1;
+}
+
+.custom-product-preview {
+  display: block;
+  width: 100%;
+  max-height: 220px;
+  object-fit: contain;
+  margin: 10px 0;
+  padding: 8px;
+  background: #101a13;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+
+.custom-product-preview.hidden {
+  display: none;
+}
+
+#customProductImageInfo {
+  font-size: 12px;
+  margin: 5px 0 10px;
+}
+
+/* ==========================================
    ANIMÁCIÓK
    ========================================== */
 
@@ -737,7 +731,6 @@ select:focus {
   color: var(--muted);
   background: var(--panel);
   font-weight: bold;
-  transition: .16s;
 }
 
 .filter-tab.active {
@@ -841,19 +834,19 @@ select:focus {
   width: 100%;
 }
 
-/* Első sor: link, mínusz, darabszám, plusz */
-
+/* Linkkel rendelkező termék: link + mínusz + darabszám + plusz */
 .inventory-actions-top {
   grid-template-columns: repeat(4, minmax(0, 1fr));
 }
 
-/* Második sor: cetli és kuka */
+/* Link nélküli termék: mínusz + darabszám + plusz */
+.inventory-actions-top.no-product-link {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
 
 .inventory-actions-bottom {
   grid-template-columns: repeat(2, minmax(0, 1fr));
 }
-
-/* Minden gomb azonos méretű keretet kap */
 
 .inventory-actions .icon-button,
 .inventory-actions .quantity-box {
@@ -870,8 +863,6 @@ select:focus {
   justify-content: center;
 }
 
-/* Darabszám */
-
 .inventory-actions .quantity-box {
   color: #ff5252;
   font-size: 19px;
@@ -880,73 +871,19 @@ select:focus {
   padding: 0;
 }
 
-/* Gombok */
+.inventory-actions .quantity-box.low {
+  color: var(--green-light);
+}
 
 .inventory-actions .icon-button {
   padding: 0;
   font-size: 19px;
 }
 
-/* Kuka */
-
 .inventory-actions .danger {
   color: var(--danger);
 }
 
-/* Cetli ikon */
-
 .inventory-actions .note {
   color: var(--green-light);
-}
-
-/* ==========================================
-   GOMBOK LENYOMÁSI VISSZAJELZÉSE
-   ========================================== */
-
-.icon-button,
-.inventory-add-button,
-button {
-  transition:
-    background-color 0.12s ease,
-    border-color 0.12s ease,
-    color 0.12s ease,
-    transform 0.08s ease;
-}
-
-/* ZÖLD – hozzáadás és növelés */
-
-.inventory-add-button:active,
-[data-action="inventory"]:active,
-[data-action="plus"]:active,
-[data-action="shopping"]:active,
-.note:active,
-#quantityForm button[type="submit"]:active,
-#createAssemblyButton:active,
-#addRodButton:active {
-  background: #35b968 !important;
-  border-color: #35b968 !important;
-  color: #ffffff !important;
-  transform: scale(0.96);
-}
-
-/* PIROS – kivonás és törlés */
-
-[data-action="minus"]:active,
-[data-action="delete"]:active,
-.danger:active,
-.assembly-actions button:active,
-#cancelSelectButton:active {
-  background: #d94343 !important;
-  border-color: #d94343 !important;
-  color: #ffffff !important;
-  transform: scale(0.96);
-}
-
-/* Bevásárlólista X gombja is piros lenyomáskor */
-
-#shoppingList .icon-button.danger:active {
-  background: #d94343 !important;
-  border-color: #d94343 !important;
-  color: #ffffff !important;
-  transform: scale(0.96);
 }

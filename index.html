@@ -218,19 +218,58 @@
     </section>
 
     <!-- NAPTÁR -->
-    <section id="calendarPage" class="page">
+<section id="calendarPage" class="page">
 
-      <button class="back-link" data-page="homePage">
-        ← Vissza
-      </button>
+  <button class="back-link" data-page="homePage">
+    ← Vissza
+  </button>
 
-      <h1>Horgásznaptár</h1>
+  <h1>Horgásznaptár</h1>
 
-      <p class="muted">
-        Ide kerül majd a horgászatok és a fontos dátumok naptára.
-      </p>
+  <div class="calendar-toolbar">
 
-    </section>
+    <button
+      id="calendarPrevYear"
+      class="calendar-year-button"
+      aria-label="Előző év">
+      ‹
+    </button>
+
+    <strong id="calendarYearLabel"></strong>
+
+    <button
+      id="calendarNextYear"
+      class="calendar-year-button"
+      aria-label="Következő év">
+      ›
+    </button>
+
+  </div>
+
+  <p class="calendar-instruction">
+    Koppints egy dátumra a megjelöléshez.
+    A kijelölt napot piros kör jelzi.
+  </p>
+
+  <div
+    id="calendarMonths"
+    class="calendar-months">
+  </div>
+
+  <div class="calendar-summary">
+
+    <span class="calendar-legend">
+      <i></i>
+      Megjelölt nap
+    </span>
+
+    <strong id="calendarMarkedCount">
+      0 megjelölt nap
+    </strong>
+
+  </div>
+
+</section>
 
     <!-- TIPP A NAPRA -->
     <section id="tipPage" class="page">
@@ -242,8 +281,78 @@
       <h1>Tipp a napra</h1>
 
       <p class="muted">
-        Ide kerülnek majd a napi horgásztippek.
+        Válassz halfajt, és az aktuális időjárási adatok alapján
+        személyre szabott horgásztippet kapsz.
       </p>
+
+      <div id="tipApp">
+
+        <!-- IDŐJÁRÁS -->
+        <div class="tip-weather-card">
+
+          <h2>🌤️ Aktuális időjárás</h2>
+
+          <p id="tipWeatherStatus">
+            Az időjárási adatok betöltése...
+          </p>
+
+          <div id="tipWeatherData" class="tip-weather-grid"></div>
+
+          <button
+            id="tipRefreshWeather"
+            class="secondary-button"
+            type="button"
+          >
+            Időjárás frissítése
+          </button>
+
+        </div>
+
+        <!-- HALFaj KIVÁLASZTÁSA -->
+        <div class="tip-selection-card">
+
+          <h2>🎣 Milyen halra horgászol?</h2>
+
+          <div class="tip-fish-buttons">
+
+            <button
+              class="tip-fish-button active"
+              data-fish="sullo"
+              type="button"
+            >
+              🐟 Süllő
+            </button>
+
+            <button
+              class="tip-fish-button"
+              data-fish="csuka"
+              type="button"
+            >
+              🐊 Csuka
+            </button>
+
+            <button
+              class="tip-fish-button"
+              data-fish="balin"
+              type="button"
+            >
+              🐟 Balin
+            </button>
+
+          </div>
+
+        </div>
+
+        <!-- AJÁNLÁS -->
+        <div id="tipResult" class="tip-result-card">
+
+          <p class="muted">
+            Válassz halfajt az ajánlás megjelenítéséhez.
+          </p>
+
+        </div>
+
+      </div>
 
     </section>
 
@@ -408,7 +517,9 @@
 
   </dialog>
 
+  <!-- JAVASCRIPT FÁJLOK -->
   <script src="app.js"></script>
+  <script src="tip.js"></script>
 
 </body>
 </html>

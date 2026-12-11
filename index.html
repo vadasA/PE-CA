@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="hu">
 <head>
@@ -64,9 +65,13 @@
           <strong>Tipp a napra</strong>
         </button>
 
+        <button class="home-tile" id="homeAddProductButton">
+          <span>＋</span>
+          <strong>Termék hozzáadása</strong>
+        </button>
+
       </div>
     </section>
-
 
     <!-- FEEDER -->
     <section id="feederPage" class="page">
@@ -75,14 +80,12 @@
       <div id="feederCategories" class="category-grid"></div>
     </section>
 
-
     <!-- PERGETÉS -->
     <section id="spinningPage" class="page">
       <button class="back-link" data-page="homePage">← Vissza</button>
       <h1>Pergetés</h1>
       <div id="spinningCategories" class="category-grid"></div>
     </section>
-
 
     <!-- TERMÉKEK -->
     <section id="productsPage" class="page">
@@ -92,7 +95,6 @@
       <div id="filterArea" class="filters"></div>
       <div id="productList" class="product-grid"></div>
     </section>
-
 
     <!-- SAJÁT FELSZERELÉS -->
     <section id="gearPage" class="page">
@@ -116,8 +118,6 @@
           </button>
         </div>
 
-
-        <!-- SELECT MÓD -->
         <section id="selectPanel" class="select-panel hidden">
 
           <h2>Új felszerelés összeállítása</h2>
@@ -158,8 +158,6 @@
 
         </section>
 
-
-        <!-- ÖSSZESZERELT FELSZERELÉSEK -->
         <section id="assembledPanel" class="hidden">
 
           <div class="section-heading">
@@ -178,8 +176,6 @@
 
         </section>
 
-
-        <!-- INVENTORY -->
         <section id="normalInventoryPanel">
 
           <div class="section-heading">
@@ -192,8 +188,6 @@
 
       </div>
 
-
-      <!-- BOTOK -->
       <div id="rodsPanel" class="hidden">
 
         <button id="addRodButton" class="primary-button">
@@ -205,7 +199,6 @@
       </div>
 
     </section>
-
 
     <!-- BEVÁSÁRLÓLISTA -->
     <section id="shopPage" class="page">
@@ -224,7 +217,6 @@
 
     </section>
 
-
     <!-- NAPTÁR -->
     <section id="calendarPage" class="page">
 
@@ -239,7 +231,6 @@
       </p>
 
     </section>
-
 
     <!-- TIPP A NAPRA -->
     <section id="tipPage" class="page">
@@ -258,7 +249,6 @@
 
   </main>
 
-
   <!-- ALSÓ NAVIGÁCIÓ -->
   <nav class="bottom-nav">
 
@@ -269,7 +259,6 @@
     <button id="navForward" aria-label="Előre">›</button>
 
   </nav>
-
 
   <!-- INVENTORY HOZZÁADÁS MODAL -->
   <dialog id="quantityModal" class="modal">
@@ -309,7 +298,6 @@
     </form>
 
   </dialog>
-
 
   <!-- BOT MODAL -->
   <dialog id="rodModal" class="modal">
@@ -383,7 +371,6 @@
 
   </dialog>
 
-
   <!-- HOTSPOT MODAL -->
   <dialog id="hotspotModal" class="modal">
 
@@ -420,7 +407,6 @@
     </form>
 
   </dialog>
-
 
   <script src="app.js"></script>
 

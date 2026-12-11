@@ -1271,7 +1271,7 @@ function renderProductCards(container, list, mode) {
             <button class="icon-button"
               data-action="minus"
               title="Darabszám csökkentése">−</button>
-            <span class="quantity-box ${quantity < 2 ? "low" : ""}">
+            <span class="quantity-box ${quantity > 2 ? "low" : ""}">
               ${quantity}
             </span>
             <button class="icon-button"

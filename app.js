@@ -1,6 +1,6 @@
 // ==========================================
 // PE-CA – TELJES ALKALMAZÁS
-// Inventory + Select mód + méret- és márkaszűrő
+// Inventory + Select mód + saját termékek
 // ==========================================
 
 const $ = id => document.getElementById(id);
@@ -9,7 +9,8 @@ const STORAGE = {
   inventory: "peca_inventory",
   shopping: "peca_shopping",
   rods: "peca_rods",
-  assemblies: "peca_assemblies"
+  assemblies: "peca_assemblies",
+  customProducts: "peca_custom_products"
 };
 
 function read(key) {
@@ -28,6 +29,13 @@ let inventory = read(STORAGE.inventory);
 let shopping = read(STORAGE.shopping);
 let rods = read(STORAGE.rods);
 let assemblies = read(STORAGE.assemblies);
+let customProducts = read(STORAGE.customProducts);
+
+let editingProductId = null;
+let currentProductFishingStyle = "";
+let currentProductCategory = "";
+let currentProductSubcategories = [];
+let currentProductSubcategory = "";
 
 let selectedProduct = null;
 let editingRodId = null;
@@ -146,314 +154,300 @@ const spinningSubcategories = {
 
 const products = [
 
-  // ========================================
   // BERKLEY GUMIHALAK
-  // ========================================
 
   {
-    id: "b1",
-    name: "Cullshad 15cm fehér",
-    brand: "Berkley",
-    size: "15 cm",
-    category: "Gumihalak",
-    subcategory: "Berkley",
-    image: "Cullshad 15cm feher.png",
-    description: "Berkley PowerBait Cullshad 15cm 3pcs Pearl White gumihal",
-    url: "https://jadabo.com/berkley-powerbait-cullshad-15cm-3pcs-pearl-white-gumihal-p115191"
+    id:"b1",
+    name:"Cullshad 15cm fehér",
+    brand:"Berkley",
+    size:"15 cm",
+    category:"Gumihalak",
+    subcategory:"Berkley",
+    image:"Cullshad 15cm feher.png",
+    description:"Berkley PowerBait Cullshad 15cm 3pcs Pearl White gumihal",
+    url:"https://jadabo.com/berkley-powerbait-cullshad-15cm-3pcs-pearl-white-gumihal-p115191"
   },
   {
-    id: "b2",
-    name: "Cullshad 12,5cm lime",
-    brand: "Berkley",
-    size: "12,5 cm",
-    category: "Gumihalak",
-    subcategory: "Berkley",
-    image: "Cullshad 15cm lime.png",
-    description: "Berkley PowerBait Cullshad 12.5cm 4pcs Lime Chartreuse gumihal",
-    url: "https://jadabo.com/berkley-powerbait-cullshad-125cm-4pcs-lime-chartreuse-gumihal-p115184"
+    id:"b2",
+    name:"Cullshad 12,5cm lime",
+    brand:"Berkley",
+    size:"12,5 cm",
+    category:"Gumihalak",
+    subcategory:"Berkley",
+    image:"Cullshad 15cm lime.png",
+    description:"Berkley PowerBait Cullshad 12.5cm 4pcs Lime Chartreuse gumihal",
+    url:"https://jadabo.com/berkley-powerbait-cullshad-125cm-4pcs-lime-chartreuse-gumihal-p115184"
   },
   {
-    id: "b3",
-    name: "Cullshad 12,5cm fehér",
-    brand: "Berkley",
-    size: "12,5 cm",
-    category: "Gumihalak",
-    subcategory: "Berkley",
-    image: "Cullshad 15cm feher.png",
-    description: "Berkley PowerBait Cullshad 12.5cm 4pcs Pearl White gumihal",
-    url: "https://jadabo.com/berkley-powerbait-cullshad-125cm-4pcs-pearl-white-gumihal-p115185"
+    id:"b3",
+    name:"Cullshad 12,5cm fehér",
+    brand:"Berkley",
+    size:"12,5 cm",
+    category:"Gumihalak",
+    subcategory:"Berkley",
+    image:"Cullshad 15cm feher.png",
+    description:"Berkley PowerBait Cullshad 12.5cm 4pcs Pearl White gumihal",
+    url:"https://jadabo.com/berkley-powerbait-cullshad-125cm-4pcs-pearl-white-gumihal-p115185"
   },
   {
-    id: "b4",
-    name: "Cullshad 15cm lime",
-    brand: "Berkley",
-    size: "15 cm",
-    category: "Gumihalak",
-    subcategory: "Berkley",
-    image: "Cullshad 15cm lime.png",
-    description: "Berkley PowerBait Cullshad 15cm 3pcs Lime Chartreuse gumihal",
-    url: "https://jadabo.com/berkley-powerbait-cullshad-15cm-3pcs-lime-chartreuse-gumihal-p115190"
+    id:"b4",
+    name:"Cullshad 15cm lime",
+    brand:"Berkley",
+    size:"15 cm",
+    category:"Gumihalak",
+    subcategory:"Berkley",
+    image:"Cullshad 15cm lime.png",
+    description:"Berkley PowerBait Cullshad 15cm 3pcs Lime Chartreuse gumihal",
+    url:"https://jadabo.com/berkley-powerbait-cullshad-15cm-3pcs-lime-chartreuse-gumihal-p115190"
   },
   {
-    id: "b5",
-    name: "Cullshad 15cm narancs",
-    brand: "Berkley",
-    size: "15 cm",
-    category: "Gumihalak",
-    subcategory: "Berkley",
-    image: "Cullshad 15cm narancs.png",
-    description: "Berkley PowerBait Cullshad 15cm 3pcs Atomic Chicken gumihal",
-    url: "https://jadabo.com/berkley-powerbait-cullshad-15cm-3pcs-atomic-chicken-gumihal-p115189"
+    id:"b5",
+    name:"Cullshad 15cm narancs",
+    brand:"Berkley",
+    size:"15 cm",
+    category:"Gumihalak",
+    subcategory:"Berkley",
+    image:"Cullshad 15cm narancs.png",
+    description:"Berkley PowerBait Cullshad 15cm 3pcs Atomic Chicken gumihal",
+    url:"https://jadabo.com/berkley-powerbait-cullshad-15cm-3pcs-atomic-chicken-gumihal-p115189"
   },
   {
-    id: "b6",
-    name: "Cullshad 15cm koszos víz válogatás",
-    brand: "Berkley",
-    size: "15 cm",
-    category: "Gumihalak",
-    subcategory: "Berkley",
-    image: "Cullshad 15cm dark.png",
-    description: "Berkley PowerBait Cullshad 15cm 3pcs Mixpack Darkwater gumihal",
-    url: "https://jadabo.com/berkley-powerbait-cullshad-15cm-3pcs-mixpack-darkwater-gumihal-p115233"
+    id:"b6",
+    name:"Cullshad 15cm koszos víz válogatás",
+    brand:"Berkley",
+    size:"15 cm",
+    category:"Gumihalak",
+    subcategory:"Berkley",
+    image:"Cullshad 15cm dark.png",
+    description:"Berkley PowerBait Cullshad 15cm 3pcs Mixpack Darkwater gumihal",
+    url:"https://jadabo.com/berkley-powerbait-cullshad-15cm-3pcs-mixpack-darkwater-gumihal-p115233"
   },
   {
-    id: "b7",
-    name: "Cullshad 15cm tiszta víz válogatás",
-    brand: "Berkley",
-    size: "15 cm",
-    category: "Gumihalak",
-    subcategory: "Berkley",
-    image: "Cullshad 15cm clear.png",
-    description: "Berkley PowerBait Cullshad 15cm 3pcs Mixpack Clearwater gumihal",
-    url: "https://jadabo.com/berkley-powerbait-cullshad-15cm-3pcs-mixpack-clearwater-gumihal-p115231"
+    id:"b7",
+    name:"Cullshad 15cm tiszta víz válogatás",
+    brand:"Berkley",
+    size:"15 cm",
+    category:"Gumihalak",
+    subcategory:"Berkley",
+    image:"Cullshad 15cm clear.png",
+    description:"Berkley PowerBait Cullshad 15cm 3pcs Mixpack Clearwater gumihal",
+    url:"https://jadabo.com/berkley-powerbait-cullshad-15cm-3pcs-mixpack-clearwater-gumihal-p115231"
   },
   {
-    id: "b8",
-    name: "Cullshad 12,5cm koszos víz válogatás",
-    brand: "Berkley",
-    size: "12,5 cm",
-    category: "Gumihalak",
-    subcategory: "Berkley",
-    image: "Cullshad 15cm dark.png",
-    description: "Berkley PowerBait Cullshad 12.5cm 4pcs Mixpack Darkwater gumihal",
-    url: "https://jadabo.com/berkley-powerbait-cullshad-125cm-4pcs-mixpack-darkwater-gumihal-p115232"
+    id:"b8",
+    name:"Cullshad 12,5cm koszos víz válogatás",
+    brand:"Berkley",
+    size:"12,5 cm",
+    category:"Gumihalak",
+    subcategory:"Berkley",
+    image:"Cullshad 15cm dark.png",
+    description:"Berkley PowerBait Cullshad 12.5cm 4pcs Mixpack Darkwater gumihal",
+    url:"https://jadabo.com/berkley-powerbait-cullshad-125cm-4pcs-mixpack-darkwater-gumihal-p115232"
   },
   {
-    id: "b9",
-    name: "Cullshad 12,5cm tiszta víz válogatás",
-    brand: "Berkley",
-    size: "12,5 cm",
-    category: "Gumihalak",
-    subcategory: "Berkley",
-    image: "Cullshad 15cm clear.png",
-    description: "Berkley PowerBait Cullshad 12.5cm 4pcs Mixpack Clearwater gumihal",
-    url: "https://jadabo.com/berkley-powerbait-cullshad-125cm-4pcs-mixpack-clearwater-gumihal-p115199"
+    id:"b9",
+    name:"Cullshad 12,5cm tiszta víz válogatás",
+    brand:"Berkley",
+    size:"12,5 cm",
+    category:"Gumihalak",
+    subcategory:"Berkley",
+    image:"Cullshad 15cm clear.png",
+    description:"Berkley PowerBait Cullshad 12.5cm 4pcs Mixpack Clearwater gumihal",
+    url:"https://jadabo.com/berkley-powerbait-cullshad-125cm-4pcs-mixpack-clearwater-gumihal-p115199"
   },
 
-  // ========================================
   // REIVA – 10 CM
-  // ========================================
 
   {
-    id: "r1",
-    name: "REIVA 10CM WATERMELON",
-    brand: "Reiva",
-    size: "10 cm",
-    category: "Gumihalak",
-    subcategory: "Reiva",
-    image: "reiva lime.png",
-    description: "REIVA FLAT MINNOW SHAD WATERMELON",
-    url: "https://www.walterland.net/termek/reiva-flat-minnow-shad-10cm-watermelon"
+    id:"r1",
+    name:"REIVA 10CM WATERMELON",
+    brand:"Reiva",
+    size:"10 cm",
+    category:"Gumihalak",
+    subcategory:"Reiva",
+    image:"reiva lime.png",
+    description:"REIVA FLAT MINNOW SHAD WATERMELON",
+    url:"https://www.walterland.net/termek/reiva-flat-minnow-shad-10cm-watermelon"
   },
   {
-    id: "r2",
-    name: "REIVA 10CM FEHÉR-FEKETE-PIROS",
-    brand: "Reiva",
-    size: "10 cm",
-    category: "Gumihalak",
-    subcategory: "Reiva",
-    image: "reiva fp.png",
-    description: "REIVA FLAT MINNOW SHAD FEHÉR-FEKETE-PIROS",
-    url: "https://www.walterland.net/termek/reiva-flat-minnow-shad-10cm-feher-fekete-piros"
+    id:"r2",
+    name:"REIVA 10CM FEHÉR-FEKETE-PIROS",
+    brand:"Reiva",
+    size:"10 cm",
+    category:"Gumihalak",
+    subcategory:"Reiva",
+    image:"reiva fp.png",
+    description:"REIVA FLAT MINNOW SHAD FEHÉR-FEKETE-PIROS",
+    url:"https://www.walterland.net/termek/reiva-flat-minnow-shad-10cm-feher-fekete-piros"
   },
   {
-    id: "r3",
-    name: "REIVA 10CM FEHÉR",
-    brand: "Reiva",
-    size: "10 cm",
-    category: "Gumihalak",
-    subcategory: "Reiva",
-    image: "reiva f.png",
-    description: "REIVA FLAT MINNOW SHAD PEARL DOT",
-    url: "https://www.walterland.net/termek/reiva-flat-minnow-shad-10cm-pearl-dot"
+    id:"r3",
+    name:"REIVA 10CM FEHÉR",
+    brand:"Reiva",
+    size:"10 cm",
+    category:"Gumihalak",
+    subcategory:"Reiva",
+    image:"reiva f.png",
+    description:"REIVA FLAT MINNOW SHAD PEARL DOT",
+    url:"https://www.walterland.net/termek/reiva-flat-minnow-shad-10cm-pearl-dot"
   },
 
-  // ========================================
   // REIVA – 12,5 CM
-  // ========================================
 
   {
-    id: "r4",
-    name: "REIVA 12,5CM LEMON TIGER",
-    brand: "Reiva",
-    size: "12,5 cm",
-    category: "Gumihalak",
-    subcategory: "Reiva",
-    image: "reiva lime.png",
-    description: "REIVA FLAT MINNOW SHAD WATERMELON",
-    url: "https://www.walterland.net/termek/reiva-zander-flash-shad-125-cm-lemon-tiger"
+    id:"r4",
+    name:"REIVA 12,5CM LEMON TIGER",
+    brand:"Reiva",
+    size:"12,5 cm",
+    category:"Gumihalak",
+    subcategory:"Reiva",
+    image:"reiva lime.png",
+    description:"REIVA FLAT MINNOW SHAD WATERMELON",
+    url:"https://www.walterland.net/termek/reiva-zander-flash-shad-125-cm-lemon-tiger"
   },
   {
-    id: "r5",
-    name: "REIVA 12,5CM FEHÉR-FEKETE-PIROS",
-    brand: "Reiva",
-    size: "12,5 cm",
-    category: "Gumihalak",
-    subcategory: "Reiva",
-    image: "reiva fp.png",
-    description: "REIVA FLAT MINNOW SHAD FEHÉR-FEKETE-PIROS",
-    url: "https://www.walterland.net/termek/reiva-flat-minnow-shad-125cm-3db-cs-feher-fekete-piros"
+    id:"r5",
+    name:"REIVA 12,5CM FEHÉR-FEKETE-PIROS",
+    brand:"Reiva",
+    size:"12,5 cm",
+    category:"Gumihalak",
+    subcategory:"Reiva",
+    image:"reiva fp.png",
+    description:"REIVA FLAT MINNOW SHAD FEHÉR-FEKETE-PIROS",
+    url:"https://www.walterland.net/termek/reiva-flat-minnow-shad-125cm-3db-cs-feher-fekete-piros"
   },
   {
-    id: "r6",
-    name: "REIVA 12,5CM FEHÉR",
-    brand: "Reiva",
-    size: "12,5 cm",
-    category: "Gumihalak",
-    subcategory: "Reiva",
-    image: "reiva f.png",
-    description: "REIVA FLAT MINNOW SHAD PEARL DOT",
-    url: "https://www.walterland.net/termek/reiva-flat-minnow-shad-125cm-pearl-dot"
+    id:"r6",
+    name:"REIVA 12,5CM FEHÉR",
+    brand:"Reiva",
+    size:"12,5 cm",
+    category:"Gumihalak",
+    subcategory:"Reiva",
+    image:"reiva f.png",
+    description:"REIVA FLAT MINNOW SHAD PEARL DOT",
+    url:"https://www.walterland.net/termek/reiva-flat-minnow-shad-125cm-pearl-dot"
   },
 
-  // ========================================
   // REIVA – 14 CM
-  // ========================================
 
   {
-    id: "r7",
-    name: "REIVA 14CM WATERMELON",
-    brand: "Reiva",
-    size: "14 cm",
-    category: "Gumihalak",
-    subcategory: "Reiva",
-    image: "reiva lime.png",
-    description: "REIVA FLAT MINNOW SHAD WATERMELON",
-    url: "https://www.walterland.net/termek/reiva-flat-minnow-shad-14cm-watermelon"
+    id:"r7",
+    name:"REIVA 14CM WATERMELON",
+    brand:"Reiva",
+    size:"14 cm",
+    category:"Gumihalak",
+    subcategory:"Reiva",
+    image:"reiva lime.png",
+    description:"REIVA FLAT MINNOW SHAD WATERMELON",
+    url:"https://www.walterland.net/termek/reiva-flat-minnow-shad-14cm-watermelon"
   },
   {
-    id: "r8",
-    name: "REIVA 14CM FEHÉR-FEKETE-PIROS",
-    brand: "Reiva",
-    size: "14 cm",
-    category: "Gumihalak",
-    subcategory: "Reiva",
-    image: "reiva fp.png",
-    description: "REIVA FLAT MINNOW SHAD FEHÉR-FEKETE-PIROS",
-    url: "https://www.walterland.net/termek/reiva-flat-minnow-shad-14cm-uv-roach"
+    id:"r8",
+    name:"REIVA 14CM FEHÉR-FEKETE-PIROS",
+    brand:"Reiva",
+    size:"14 cm",
+    category:"Gumihalak",
+    subcategory:"Reiva",
+    image:"reiva fp.png",
+    description:"REIVA FLAT MINNOW SHAD FEHÉR-FEKETE-PIROS",
+    url:"https://www.walterland.net/termek/reiva-flat-minnow-shad-14cm-uv-roach"
   },
   {
-    id: "r9",
-    name: "REIVA 15CM FEHÉR",
-    brand: "Reiva",
-    size: "15 cm",
-    category: "Gumihalak",
-    subcategory: "Reiva",
-    image: "reiva fe.png",
-    description: "REIVA FLAT MINNOW SHAD PEARL DOT",
-    url: "https://www.walterland.net/termek/reiva-zander-flash-shad-15-cm-feher"
+    id:"r9",
+    name:"REIVA 15CM FEHÉR",
+    brand:"Reiva",
+    size:"15 cm",
+    category:"Gumihalak",
+    subcategory:"Reiva",
+    image:"reiva fe.png",
+    description:"REIVA FLAT MINNOW SHAD PEARL DOT",
+    url:"https://www.walterland.net/termek/reiva-zander-flash-shad-15-cm-feher"
   },
 
-  // ========================================
   // ZSINÓROK
-  // ========================================
 
   {
-    id: "z1",
-    name: "8X-es fonott zsinór 0.16",
-    brand: "Daiwa",
-    category: "Zsinórok",
-    subcategory: "Fonott",
-    fishingStyles: ["Feeder", "Pergetés"],
-    image: "fonottdaiwa.png",
-    description: "Daiwa J-Braid X8 Dark Green 0.16mm",
-    url: "https://jadabo.com/daiwa-j-braid-x8-dark-green-016mm-900kg-150m-p37378"
+    id:"z1",
+    name:"8X-es fonott zsinór 0.16",
+    brand:"Daiwa",
+    category:"Zsinórok",
+    subcategory:"Fonott",
+    image:"fonottdaiwa.png",
+    description:"Daiwa J-Braid X8 Dark Green 0.16mm",
+    url:"https://jadabo.com/daiwa-j-braid-x8-dark-green-016mm-900kg-150m-p37378"
   },
   {
-    id: "z2",
-    name: "Shimano Kairiki 8+",
-    brand: "Shimano",
-    category: "Zsinórok",
-    subcategory: "Fonott",
-    fishingStyles: ["Feeder", "Pergetés"],
-    image: "fonottshimano.png",
-    description: "Shimano Kairiki 8+ 150m Mantis Green 0.16mm",
-    url: "https://www.halcatraz.hu/webaruhaz/zsinorok/fonott/shimano-fonott-zsinor/34209/shimano-kairiki-8-150m-mantis-green-0-16mm-shimano-kairiki-fonott-pergeto-zsinor-0-16mm"
+    id:"z2",
+    name:"Shimano Kairiki 8+",
+    brand:"Shimano",
+    category:"Zsinórok",
+    subcategory:"Fonott",
+    image:"fonottshimano.png",
+    description:"Shimano Kairiki 8+ 150m Mantis Green 0.16mm",
+    url:"https://www.halcatraz.hu/webaruhaz/zsinorok/fonott/shimano-fonott-zsinor/34209/shimano-kairiki-8-150m-mantis-green-0-16mm-shimano-kairiki-fonott-pergeto-zsinor-0-16mm"
   },
 
-  // ========================================
   // JIGFEJEK
-  // ========================================
 
   {
-    id: "j1",
-    name: "Reiva jigfej 5 gramm 4/0",
-    brand: "Reiva",
-    category: "Horgok",
-    subcategory: "Jigfej",
-    image: "jigfej.png",
-    description: "Reiva Jigfej 5 gramm – Méret: 4/0",
-    url: "https://www.halcatraz.hu/webaruhaz/horgok/jigfej-twisterfej/28921/reiva-jigfej-5-gramm-meret-4-0-reiva-ultra-sharp-jig-head"
+    id:"j1",
+    name:"Reiva jigfej 5 gramm 4/0",
+    brand:"Reiva",
+    category:"Horgok",
+    subcategory:"Jigfej",
+    image:"jigfej.png",
+    description:"Reiva Jigfej 5 gramm – Méret: 4/0",
+    url:"https://www.halcatraz.hu/webaruhaz/horgok/jigfej-twisterfej/28921/reiva-jigfej-5-gramm-meret-4-0-reiva-ultra-sharp-jig-head"
   },
   {
-    id: "j2",
-    name: "Reiva jigfej 7 gramm 5/0",
-    brand: "Reiva",
-    category: "Horgok",
-    subcategory: "Jigfej",
-    image: "jigfej.png",
-    description: "Reiva Jigfej 7 gramm – Méret: 5/0",
-    url: "https://www.halcatraz.hu/webaruhaz/horgok/jigfej-twisterfej/28946/reiva-jigfej-7-gramm-meret-5-0-reiva-ultra-sharp-jig-head"
+    id:"j2",
+    name:"Reiva jigfej 7 gramm 5/0",
+    brand:"Reiva",
+    category:"Horgok",
+    subcategory:"Jigfej",
+    image:"jigfej.png",
+    description:"Reiva Jigfej 7 gramm – Méret: 5/0",
+    url:"https://www.halcatraz.hu/webaruhaz/horgok/jigfej-twisterfej/28946/reiva-jigfej-7-gramm-meret-5-0-reiva-ultra-sharp-jig-head"
   },
   {
-    id: "j3",
-    name: "Reiva jigfej 10 gramm 5/0",
-    brand: "Reiva",
-    category: "Horgok",
-    subcategory: "Jigfej",
-    image: "jigfej.png",
-    description: "Reiva Jigfej 10 gramm – Méret: 5/0",
-    url: "https://www.halcatraz.hu/webaruhaz/horgok/jigfej-twisterfej/28947/reiva-jigfej-10-gramm-meret-5-0-reiva-ultra-sharp-jig-head"
+    id:"j3",
+    name:"Reiva jigfej 10 gramm 5/0",
+    brand:"Reiva",
+    category:"Horgok",
+    subcategory:"Jigfej",
+    image:"jigfej.png",
+    description:"Reiva Jigfej 10 gramm – Méret: 5/0",
+    url:"https://www.halcatraz.hu/webaruhaz/horgok/jigfej-twisterfej/28947/reiva-jigfej-10-gramm-meret-5-0-reiva-ultra-sharp-jig-head"
   },
   {
-    id: "j4",
-    name: "Reiva jigfej 5 gramm 6/0",
-    brand: "Reiva",
-    category: "Horgok",
-    subcategory: "Jigfej",
-    image: "jigfej.png",
-    description: "Reiva Jigfej 5 gramm – Méret: 6/0",
-    url: "https://www.halcatraz.hu/webaruhaz/horgok/jigfej-twisterfej/28953/reiva-jigfej-5-gramm-meret-6-0-reiva-ultra-sharp-jig-head"
+    id:"j4",
+    name:"Reiva jigfej 5 gramm 6/0",
+    brand:"Reiva",
+    category:"Horgok",
+    subcategory:"Jigfej",
+    image:"jigfej.png",
+    description:"Reiva Jigfej 5 gramm – Méret: 6/0",
+    url:"https://www.halcatraz.hu/webaruhaz/horgok/jigfej-twisterfej/28953/reiva-jigfej-5-gramm-meret-6-0-reiva-ultra-sharp-jig-head"
   },
   {
-    id: "j5",
-    name: "Reiva jigfej 7 gramm 6/0",
-    brand: "Reiva",
-    category: "Horgok",
-    subcategory: "Jigfej",
-    image: "jigfej.png",
-    description: "Reiva Jigfej 7 gramm – Méret: 6/0",
-    url: "https://www.halcatraz.hu/webaruhaz/horgok/jigfej-twisterfej/28954/reiva-jigfej-7-gramm-meret-6-0-reiva-jigfej"
+    id:"j5",
+    name:"Reiva jigfej 7 gramm 6/0",
+    brand:"Reiva",
+    category:"Horgok",
+    subcategory:"Jigfej",
+    image:"jigfej.png",
+    description:"Reiva Jigfej 7 gramm – Méret: 6/0",
+    url:"https://www.halcatraz.hu/webaruhaz/horgok/jigfej-twisterfej/28954/reiva-jigfej-7-gramm-meret-6-0-reiva-jigfej"
   },
   {
-    id: "j6",
-    name: "Reiva X-Force 10g Jig Head",
-    brand: "Reiva",
-    category: "Horgok",
-    subcategory: "Jigfej",
-    image: "jigfej.png",
-    description: "Reiva X-Force 10g Jig Head – 6/0",
-    url: "https://www.halcatraz.hu/webaruhaz/horgok/jigfej-twisterfej/42569/reiva-x-force-10g-jig-head-6-0-reiva-jigfej"
+    id:"j6",
+    name:"Reiva X-Force 10g Jig Head",
+    brand:"Reiva",
+    category:"Horgok",
+    subcategory:"Jigfej",
+    image:"jigfej.png",
+    description:"Reiva X-Force 10g Jig Head – 6/0",
+    url:"https://www.halcatraz.hu/webaruhaz/horgok/jigfej-twisterfej/42569/reiva-x-force-10g-jig-head-6-0-reiva-jigfej"
   }
 ];
 
@@ -529,7 +523,8 @@ function renderCategories(
 
       showCategoryProducts(
         category,
-        subcategories[category] || []
+        subcategories[category] || [],
+        pageId === "feederPage" ? "Feeder" : "Pergetés"
       );
     });
 
@@ -566,23 +561,459 @@ function escapeHTML(value = "") {
 }
 
 // ==========================================
+// SAJÁT TERMÉKEK
+// ==========================================
+
+function allProducts() {
+  return [...products, ...customProducts];
+}
+
+function updateCustomProductCategories(selectedCategory = "") {
+  const style = $("customProductFishingStyle").value;
+  const categorySelect = $("customProductCategory");
+
+  const categories = style === "Feeder"
+    ? feederCategories
+    : style === "Pergetés"
+      ? spinningCategories
+      : [];
+
+  categorySelect.innerHTML =
+    `<option value="">Válassz kategóriát</option>` +
+    categories.map(category =>
+      `<option value="${escapeHTML(category)}">${escapeHTML(category)}</option>`
+    ).join("");
+
+  if (categories.includes(selectedCategory)) {
+    categorySelect.value = selectedCategory;
+  }
+
+  updateCustomProductSubcategories();
+}
+
+function updateCustomProductSubcategories(selectedSubcategory = "") {
+  const style = $("customProductFishingStyle").value;
+  const category = $("customProductCategory").value;
+
+  const source = style === "Feeder"
+    ? feederSubcategories
+    : spinningSubcategories;
+
+  const subcategories = source[category] || [];
+  const select = $("customProductSubcategory");
+
+  select.innerHTML =
+    `<option value="">Nincs alkategória</option>` +
+    subcategories.map(subcategory =>
+      `<option value="${escapeHTML(subcategory)}">${escapeHTML(subcategory)}</option>`
+    ).join("");
+
+  if (subcategories.includes(selectedSubcategory)) {
+    select.value = selectedSubcategory;
+  }
+}
+
+function ensureCustomProductModal() {
+  if ($("customProductModal")) return;
+
+  const modal = document.createElement("dialog");
+  modal.id = "customProductModal";
+  modal.className = "modal";
+
+  modal.innerHTML = `
+    <form id="customProductForm">
+      <h2 id="customProductModalTitle">Új saját termék</h2>
+
+      <label>
+        Horgászmód
+        <select id="customProductFishingStyle" required>
+          <option value="">Válassz horgászmódot</option>
+          <option value="Feeder">Feeder</option>
+          <option value="Pergetés">Pergetés</option>
+        </select>
+      </label>
+
+      <label>
+        Kategória
+        <select id="customProductCategory" required>
+          <option value="">Először válassz horgászmódot</option>
+        </select>
+      </label>
+
+      <label>
+        Alkategória
+        <select id="customProductSubcategory">
+          <option value="">Nincs alkategória</option>
+        </select>
+      </label>
+
+      <label>
+        Termék neve
+        <input id="customProductName" required maxlength="100">
+      </label>
+
+      <label>
+        Márka
+        <input id="customProductBrand" maxlength="60">
+      </label>
+
+      <label>
+        Méret
+        <input id="customProductSize" maxlength="40"
+          placeholder="pl. 10 cm, 15 g, 0.16 mm">
+      </label>
+
+      <label>
+        Kép
+        <input id="customProductImage" type="file"
+          accept="image/png,image/jpeg,image/webp">
+      </label>
+
+      <p id="customProductImageInfo" class="muted">
+        PNG, JPG vagy WEBP kép. Ajánlott legfeljebb 1,5 MB.
+      </p>
+
+      <img id="customProductPreview"
+        class="custom-product-preview hidden"
+        alt="Termékkép előnézet">
+
+      <label>
+        Leírás
+        <textarea id="customProductDescription"
+          rows="3" maxlength="500"></textarea>
+      </label>
+
+      <label>
+        Termék weboldala (nem kötelező)
+        <input id="customProductUrl" type="url"
+          placeholder="https://...">
+      </label>
+
+      <div class="modal-actions">
+        <button type="button" class="secondary-button"
+          data-close="customProductModal">Mégse</button>
+        <button type="submit" class="primary-button">Mentés</button>
+      </div>
+    </form>
+  `;
+
+  document.body.appendChild(modal);
+
+  modal.querySelector('[data-close="customProductModal"]')
+    .addEventListener("click", () => {
+      modal.close();
+    });
+
+  $("customProductFishingStyle").addEventListener("change", () => {
+    updateCustomProductCategories();
+  });
+
+  $("customProductCategory").addEventListener("change", () => {
+    updateCustomProductSubcategories();
+  });
+
+  $("customProductImage").addEventListener("change", previewCustomImage);
+
+  $("customProductForm").addEventListener("submit", saveCustomProduct);
+}
+
+function previewCustomImage() {
+  const file = $("customProductImage").files[0];
+  const preview = $("customProductPreview");
+
+  if (!file) {
+    preview.src = "";
+    preview.classList.add("hidden");
+    return;
+  }
+
+  if (!file.type.startsWith("image/")) {
+    alert("Kérlek, képfájlt válassz.");
+    $("customProductImage").value = "";
+    return;
+  }
+
+  if (file.size > 5 * 1024 * 1024) {
+    alert("A kép túl nagy. Válassz 5 MB-nál kisebb képet.");
+    $("customProductImage").value = "";
+    return;
+  }
+
+  const reader = new FileReader();
+
+  reader.onload = () => {
+    preview.src = reader.result;
+    preview.classList.remove("hidden");
+  };
+
+  reader.readAsDataURL(file);
+}
+
+function openCustomProductModal(product = null) {
+  ensureCustomProductModal();
+
+  editingProductId = product?.id || null;
+
+  $("customProductModalTitle").textContent =
+    product ? "Saját termék szerkesztése" : "Új saját termék";
+
+  $("customProductName").value = product?.name || "";
+  $("customProductBrand").value = product?.brand || "";
+  $("customProductSize").value = product?.size || "";
+  $("customProductDescription").value = product?.description || "";
+  $("customProductUrl").value = product?.url || "";
+  $("customProductImage").value = "";
+
+  const selectedStyle = product?.fishingStyle ||
+    currentProductFishingStyle ||
+    "";
+
+  $("customProductFishingStyle").value = selectedStyle;
+
+  updateCustomProductCategories(
+    product?.category || currentProductCategory
+  );
+
+  updateCustomProductSubcategories(
+    product?.subcategory || currentProductSubcategory
+  );
+
+  const preview = $("customProductPreview");
+
+  if (product?.image && product.image.startsWith("data:")) {
+    preview.src = product.image;
+    preview.classList.remove("hidden");
+  } else {
+    preview.src = "";
+    preview.classList.add("hidden");
+  }
+
+  $("customProductModal").showModal();
+}
+
+async function saveCustomProduct(event) {
+  event.preventDefault();
+
+  const name = $("customProductName").value.trim();
+  const fishingStyle = $("customProductFishingStyle").value;
+  const category = $("customProductCategory").value;
+  const subcategory = $("customProductSubcategory").value;
+
+  if (!name) {
+    alert("A termék neve kötelező.");
+    return;
+  }
+
+  if (!fishingStyle) {
+    alert("Válassz horgászmódot.");
+    $("customProductFishingStyle").focus();
+    return;
+  }
+
+  const allowedCategories = fishingStyle === "Feeder"
+    ? feederCategories
+    : spinningCategories;
+
+  if (!allowedCategories.includes(category)) {
+    alert("Válassz egy érvényes kategóriát.");
+    $("customProductCategory").focus();
+    return;
+  }
+
+  const oldProduct = customProducts.find(p =>
+    p.id === editingProductId
+  );
+
+  let image = oldProduct?.image || "";
+
+  const file = $("customProductImage").files[0];
+
+  if (file) {
+    try {
+      image = await readAndResizeImage(file);
+    } catch (error) {
+      alert("A képet nem sikerült beolvasni.");
+      return;
+    }
+  }
+
+  const product = {
+    ...(oldProduct || {}),
+    id: editingProductId ||
+      `custom-${Date.now()}-${Math.random().toString(16).slice(2)}`,
+    name,
+    brand: $("customProductBrand").value.trim(),
+    size: $("customProductSize").value.trim(),
+    fishingStyle,
+    category,
+    subcategory,
+    image,
+    description: $("customProductDescription").value.trim(),
+    url: $("customProductUrl").value.trim(),
+    isCustom: true
+  };
+
+  const previousCustomProducts = [...customProducts];
+
+  if (oldProduct) {
+    customProducts = customProducts.map(p =>
+      p.id === oldProduct.id ? product : p
+    );
+  } else {
+    customProducts.push(product);
+  }
+
+  try {
+    save(STORAGE.customProducts, customProducts);
+  } catch (error) {
+    customProducts = previousCustomProducts;
+
+    alert(
+      "Nem sikerült elmenteni a terméket. " +
+      "Valószínűleg megtelt a böngésző tárhelye. " +
+      "Próbálj kisebb képet választani."
+    );
+    return;
+  }
+
+  $("customProductModal").close();
+  editingProductId = null;
+
+  if ($("productsPage")?.classList.contains("active")) {
+    refreshCurrentProductList();
+  }
+
+  renderInventory();
+  renderShopping();
+}
+
+function readAndResizeImage(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+
+    reader.onload = () => {
+      const image = new Image();
+
+      image.onload = () => {
+        const maxSize = 800;
+        let width = image.width;
+        let height = image.height;
+
+        if (width > maxSize || height > maxSize) {
+          const ratio = Math.min(
+            maxSize / width,
+            maxSize / height
+          );
+
+          width = Math.round(width * ratio);
+          height = Math.round(height * ratio);
+        }
+
+        const canvas = document.createElement("canvas");
+        canvas.width = width;
+        canvas.height = height;
+
+        const context = canvas.getContext("2d");
+        context.drawImage(image, 0, 0, width, height);
+
+        const outputType =
+          file.type === "image/png"
+            ? "image/png"
+            : "image/jpeg";
+
+        const dataUrl = outputType === "image/png"
+          ? canvas.toDataURL("image/png")
+          : canvas.toDataURL("image/jpeg", 0.82);
+
+        resolve(dataUrl);
+      };
+
+      image.onerror = reject;
+      image.src = reader.result;
+    };
+
+    reader.onerror = reject;
+    reader.readAsDataURL(file);
+  });
+}
+
+function deleteCustomProduct(product) {
+  if (!product.isCustom) return;
+
+  const inInventory = inventory.some(item =>
+    item.id === product.id
+  );
+
+  const inAssembly = assemblies.some(assembly =>
+    assembly.fishId === product.id ||
+    assembly.hookId === product.id
+  );
+
+  if (inInventory || inAssembly) {
+    alert(
+      "Ezt a terméket jelenleg nem lehet törölni, mert " +
+      "az Inventoryban vagy egy összeszerelt felszerelésben szerepel. " +
+      "Először távolítsd el onnan."
+    );
+    return;
+  }
+
+  if (!confirm(
+    `Biztosan törlöd ezt a saját terméket?\n\n${product.name}`
+  )) return;
+
+  customProducts = customProducts.filter(item =>
+    item.id !== product.id
+  );
+
+  shopping = shopping.filter(item =>
+    item.id !== product.id
+  );
+
+  save(STORAGE.customProducts, customProducts);
+  save(STORAGE.shopping, shopping);
+
+  refreshCurrentProductList();
+  renderShopping();
+}
+
+function addCustomProductButton(container) {
+  const button = document.createElement("button");
+
+  button.type = "button";
+  button.className = "primary-button custom-product-add-button";
+  button.textContent = "＋ Saját termék hozzáadása";
+
+  button.addEventListener("click", () => {
+    openCustomProductModal();
+  });
+
+  container.appendChild(button);
+}
+
+// ==========================================
 // TERMÉKKATEGÓRIA ÉS SZŰRŐK
 // ==========================================
 
-function showCategoryProducts(category, subcategories) {
+let refreshCurrentProductList = () => {};
+
+function showCategoryProducts(category, subcategories, fishingStyle) {
+  currentProductFishingStyle = fishingStyle;
+  currentProductCategory = category;
+  currentProductSubcategories = subcategories || [];
+  currentProductSubcategory = "";
+
   $("productsTitle").textContent = category;
   showPage("productsPage");
 
   const filters = $("filterArea");
   filters.innerHTML = "";
 
-  // Kereső
   const search = document.createElement("input");
   search.type = "search";
   search.placeholder = "Keresés a termékek között...";
   filters.appendChild(search);
 
-  // Alkategória
   let subSelect = null;
 
   if (subcategories.length) {
@@ -597,7 +1028,6 @@ function showCategoryProducts(category, subcategories) {
     filters.appendChild(subSelect);
   }
 
-  // Márkaszűrő
   let brandSelect = null;
 
   if (category === "Gumihalak") {
@@ -613,7 +1043,6 @@ function showCategoryProducts(category, subcategories) {
     filters.appendChild(brandSelect);
   }
 
-  // MÉRETSZŰRŐ
   let sizeSelect = null;
 
   if (category === "Gumihalak") {
@@ -636,30 +1065,26 @@ function showCategoryProducts(category, subcategories) {
     const brand = brandSelect?.value || "";
     const size = sizeSelect?.value || "";
 
-    const fishingStyle =
-      previousCategoryPage === "feederPage"
-        ? "Feeder"
-        : "Pergetés";
+    currentProductSubcategory = sub;
 
-    let list = products.filter(p =>
-      p.category === category &&
-      (
-        !p.fishingStyles ||
-        p.fishingStyles.includes(fishingStyle)
-      )
-    );
+    let list = allProducts().filter(p => {
+      if (p.category !== category) return false;
+
+      // Gyári termékek maradnak az eddigi kategóriájukban.
+      if (!p.isCustom) return true;
+
+      // Régebbi saját termékeknél még nincs horgászmód.
+      // Ezeket kompatibilitás miatt továbbra is megjelenítjük.
+      if (!p.fishingStyle) return true;
+
+      // Az új saját termék csak a saját horgászmódjánál látható.
+      return p.fishingStyle === currentProductFishingStyle;
+    });
 
     if (sub) {
-      list = list.filter(p => {
-        if (
-          fishingStyle === "Feeder" &&
-          sub === "Főzsinór – Fonott"
-        ) {
-          return p.subcategory === "Fonott";
-        }
-
-        return p.subcategory === sub;
-      });
+      list = list.filter(p =>
+        p.subcategory === sub
+      );
     }
 
     if (brand) {
@@ -689,6 +1114,8 @@ function showCategoryProducts(category, subcategories) {
     );
   }
 
+  refreshCurrentProductList = update;
+
   search.addEventListener("input", update);
   subSelect?.addEventListener("change", update);
   brandSelect?.addEventListener("change", update);
@@ -700,6 +1127,22 @@ function showCategoryProducts(category, subcategories) {
 $("productsBack").addEventListener("click", () =>
   showPage(previousCategoryPage)
 );
+
+// ==========================================
+// FŐMENÜ – SAJÁT TERMÉK HOZZÁADÁSA
+// ==========================================
+
+if ($("homeAddProductButton")) {
+  $("homeAddProductButton").addEventListener("click", () => {
+    currentProductFishingStyle = "";
+    currentProductCategory = "";
+    currentProductSubcategories = [];
+    currentProductSubcategory = "";
+
+    ensureCustomProductModal();
+    openCustomProductModal();
+  });
+}
 
 // ==========================================
 // IKONOK
@@ -724,9 +1167,18 @@ const noteIcon = `
 function renderProductCards(container, list, mode) {
   container.innerHTML = "";
 
+  if (mode === "catalog") {
+    addCustomProductButton(container);
+  }
+
   if (!list.length) {
-    container.innerHTML =
-      `<div class="empty-state">Itt még nincsenek termékek.</div>`;
+    const empty = document.createElement("div");
+    empty.className = "empty-state";
+    empty.textContent = mode === "catalog"
+      ? "Ebben a kategóriában még nincsenek termékek."
+      : "Itt még nincsenek termékek.";
+
+    container.appendChild(empty);
     return;
   }
 
@@ -740,34 +1192,36 @@ function renderProductCards(container, list, mode) {
           onerror="this.style.display='none'">`
       : "";
 
-    // ======================================
-    // KATALÓGUS
-    // ======================================
-
     if (mode === "catalog") {
       card.innerHTML = `
         ${image}
         <h3>${escapeHTML(product.name)}</h3>
         <p>${escapeHTML(product.description || "")}</p>
-
+        ${product.brand
+          ? `<p><b>Márka:</b> ${escapeHTML(product.brand)}</p>`
+          : ""}
         ${product.size
           ? `<p><b>Méret:</b> ${escapeHTML(product.size)}</p>`
           : ""}
-
         <div class="card-actions catalog-actions">
-
           ${product.url
             ? `<button class="icon-button"
                 title="Termék megnyitása"
                 data-action="link">↗</button>`
             : ""}
-
           <button class="inventory-add-button"
             title="Hozzáadás az Inventoryhoz"
             data-action="inventory">
             ${backpackIcon}
           </button>
-
+          ${product.isCustom
+            ? `<button class="icon-button"
+                title="Saját termék szerkesztése"
+                data-action="edit">✎</button>
+               <button class="icon-button danger"
+                title="Saját termék törlése"
+                data-action="delete">✕</button>`
+            : ""}
         </div>`;
 
       card.querySelector('[data-action="inventory"]')
@@ -776,138 +1230,97 @@ function renderProductCards(container, list, mode) {
         );
 
       card.querySelector('[data-action="link"]')
+        ?.addEventListener("click", () => {
+          window.open(product.url, "_blank", "noopener");
+        });
+
+      card.querySelector('[data-action="edit"]')
         ?.addEventListener("click", () =>
-          window.open(product.url, "_blank")
+          openCustomProductModal(product)
+        );
+
+      card.querySelector('[data-action="delete"]')
+        ?.addEventListener("click", () =>
+          deleteCustomProduct(product)
         );
     }
 
-    // ======================================
-    // INVENTORY – KÉTSOROS GOMBELRENDEZÉS
-    // ======================================
-
     if (mode === "inventory") {
-      card.classList.add("inventory-card");
-
       const item = inventory.find(x =>
         x.id === product.id
       );
 
       const quantity = item?.quantity || 0;
 
+      card.classList.add("inventory-card");
+
       card.innerHTML = `
         ${image}
         <h3>${escapeHTML(product.name)}</h3>
         <p>${escapeHTML(product.description || "")}</p>
-
         ${product.size
           ? `<p><b>Méret:</b> ${escapeHTML(product.size)}</p>`
           : ""}
 
         <div class="inventory-actions">
-
-          <div class="inventory-actions-row inventory-actions-top">
-
+          <div class="inventory-actions-row inventory-actions-top ${product.url ? "" : "no-product-link"}">
             ${product.url
-              ? `<button class="icon-button"
-                  title="Termék megnyitása"
-                  data-action="link">↗</button>`
-              : `<span class="inventory-action-placeholder"></span>`}
-
+              ? `<button class="icon-button" data-action="link"
+                  title="Termék megnyitása">↗</button>`
+              : ""}
             <button class="icon-button"
-              title="Darabszám csökkentése"
-              data-action="minus">−</button>
-
-            <span class="quantity quantity-box ${quantity === 1 ? "low" : ""}">
+              data-action="minus"
+              title="Darabszám csökkentése">−</button>
+            <span class="quantity-box ${quantity < 2 ? "low" : ""}">
               ${quantity}
             </span>
-
             <button class="icon-button"
-              title="Darabszám növelése"
-              data-action="plus">＋</button>
-
+              data-action="plus"
+              title="Darabszám növelése">＋</button>
           </div>
-
           <div class="inventory-actions-row inventory-actions-bottom">
-
             <button class="icon-button note"
-              title="Bevásárlólistához adás"
-              data-action="shopping">
+              data-action="shopping"
+              title="Bevásárlólistához adás">
               ${noteIcon}
             </button>
-
             <button class="icon-button danger"
-              title="Teljes termék törlése"
-              data-action="delete">🗑</button>
-
+              data-action="delete"
+              title="Teljes termék törlése">✕</button>
           </div>
-
         </div>`;
 
-      // Termék megnyitása
       card.querySelector('[data-action="link"]')
         ?.addEventListener("click", () => {
-          window.open(product.url, "_blank");
+          window.open(product.url, "_blank", "noopener");
         });
 
-      // Darabszám csökkentése
       card.querySelector('[data-action="minus"]')
-        .addEventListener("click", () => {
-          changeQuantity(product.id, -1);
-        });
+        .addEventListener("click", () =>
+          changeQuantity(product.id, -1)
+        );
 
-      // Darabszám növelése
       card.querySelector('[data-action="plus"]')
-        .addEventListener("click", () => {
-          changeQuantity(product.id, 1);
-        });
+        .addEventListener("click", () =>
+          changeQuantity(product.id, 1)
+        );
 
-      // Hozzáadás a bevásárlólistához
       card.querySelector('[data-action="shopping"]')
-        .addEventListener("click", () => {
-          addToShopping(product);
-        });
+        .addEventListener("click", () =>
+          addToShopping(product)
+        );
 
-      // Teljes termék törlése
       card.querySelector('[data-action="delete"]')
-        .addEventListener("click", () => {
-
-          const isReserved = assemblies.some(assembly =>
-            assembly.fishId === product.id ||
-            assembly.hookId === product.id
-          );
-
-          if (isReserved) {
-            alert(
-              "Ez a termék egy összeszerelt felszerelésben szerepel.\n\nElőször szüntesd meg a párosítást, utána törölheted."
-            );
-            return;
-          }
-
-          if (!confirm(
-            `Biztosan törlöd a teljes terméket az Inventoryból?\n\n${product.name}`
-          )) return;
-
-          inventory = inventory.filter(x =>
-            x.id !== product.id
-          );
-
-          save(STORAGE.inventory, inventory);
-
-          renderInventory();
-          updateSelectOptions();
-        });
+        .addEventListener("click", () =>
+          deleteInventoryProduct(product.id)
+        );
     }
-
-    // ======================================
-    // BEVÁSÁRLÓLISTA
-    // ======================================
 
     if (mode === "shopping") {
       card.innerHTML = `
         ${image}
         <h3>${escapeHTML(product.name)}</h3>
         <p>${escapeHTML(product.description || "")}</p>
-
         <div class="card-actions">
           <button class="icon-button danger"
             title="Eltávolítás">✕</button>
@@ -992,9 +1405,7 @@ function changeQuantity(id, amount) {
   const nextQuantity = item.quantity + amount;
 
   if (nextQuantity < reserved) {
-    alert(
-      "Ebből a termékből legalább annyit meg kell tartanod, amennyi az összeszerelt felszerelésekhez szükséges."
-    );
+    alert("Ezt a darabot egy összeszerelt felszerelés használja.");
     return;
   }
 
@@ -1003,6 +1414,35 @@ function changeQuantity(id, amount) {
   if (item.quantity <= 0) {
     inventory = inventory.filter(x => x.id !== id);
   }
+
+  save(STORAGE.inventory, inventory);
+
+  renderInventory();
+  updateSelectOptions();
+}
+
+function deleteInventoryProduct(id) {
+  const item = inventory.find(x => x.id === id);
+  if (!item) return;
+
+  const reserved = assemblies.some(assembly =>
+    assembly.fishId === id ||
+    assembly.hookId === id
+  );
+
+  if (reserved) {
+    alert(
+      "Ez a termék egy összeszerelt felszerelésben szerepel. " +
+      "Először szüntesd meg a párosítást."
+    );
+    return;
+  }
+
+  if (!confirm(
+    `Biztosan törlöd az összes darabot az Inventoryból?\n\n${item.name}`
+  )) return;
+
+  inventory = inventory.filter(x => x.id !== id);
 
   save(STORAGE.inventory, inventory);
 
@@ -1130,10 +1570,6 @@ function updateSelectOptions() {
   }
 }
 
-// ==========================================
-// FELSZERELÉS ÖSSZEÁLLÍTÁSA
-// ==========================================
-
 $("createAssemblyButton").addEventListener("click", () => {
   const fishId = $("selectFish").value;
   const hookId = $("selectHook").value;
@@ -1202,10 +1638,6 @@ $("createAssemblyButton").addEventListener("click", () => {
     "A felszerelés sikeresen összeállítva!";
 });
 
-// ==========================================
-// ÖSSZESZERELT FELSZERELÉSEK
-// ==========================================
-
 function renderAssemblies() {
   const container = $("assembledList");
 
@@ -1250,7 +1682,6 @@ function renderAssemblies() {
       <h3>${escapeHTML(assembly.name)}</h3>
 
       <div class="assembly-parts">
-
         <div class="assembly-part">
           ${fishImage}
           <strong>${escapeHTML(assembly.fishName)}</strong>
@@ -1262,7 +1693,6 @@ function renderAssemblies() {
           <strong>${escapeHTML(assembly.hookName)}</strong>
           <small>Horog</small>
         </div>
-
       </div>
 
       <div class="assembly-actions">
@@ -1280,10 +1710,6 @@ function renderAssemblies() {
 }
 
 $("assembledSearch").addEventListener("input", renderAssemblies);
-
-// ==========================================
-// PÁROSÍTÁS MEGSZÜNTETÉSE
-// ==========================================
 
 function disassemble(assemblyId) {
   const assembly = assemblies.find(x =>
@@ -1308,7 +1734,6 @@ function disassemble(assemblyId) {
 
   renderInventory();
   renderAssemblies();
-  updateSelectOptions();
 }
 
 function restoreInventoryProduct(productId, assembly) {
@@ -1319,7 +1744,7 @@ function restoreInventoryProduct(productId, assembly) {
     return;
   }
 
-  const originalProduct = products.find(x =>
+  const originalProduct = allProducts().find(x =>
     x.id === productId
   );
 
@@ -1434,14 +1859,9 @@ $("rodForm").addEventListener("submit", async event => {
   }
 
   save(STORAGE.rods, rods);
-
   $("rodModal").close();
   renderRods();
 });
-
-// ==========================================
-// BOTOK MEGJELENÍTÉSE
-// ==========================================
 
 function renderRods() {
   const container = $("rodList");
@@ -1471,10 +1891,8 @@ function renderRods() {
         </div>`}
 
       <p><b>Bot:</b> ${escapeHTML(rod.brand)} ${escapeHTML(rod.type)}</p>
-
       <p><b>Hossz:</b> ${escapeHTML(rod.length)}
         · <b>Dobósúly:</b> ${escapeHTML(rod.weight)}</p>
-
       <p><b>Orsó:</b> ${escapeHTML(rod.reelBrand)}
         ${escapeHTML(rod.reelType)} ${escapeHTML(rod.reelSize)}</p>
 
@@ -1492,7 +1910,6 @@ function renderRods() {
     if (photoWrap && rod.hotspots) {
       rod.hotspots.forEach(point => {
         const marker = document.createElement("button");
-
         marker.className = "hotspot";
         marker.style.left = `${point.x}%`;
         marker.style.top = `${point.y}%`;
@@ -1500,7 +1917,6 @@ function renderRods() {
 
         marker.addEventListener("click", event => {
           event.stopPropagation();
-
           alert(
             `${point.name}\n\n${point.description || ""}`
           );
@@ -1509,7 +1925,6 @@ function renderRods() {
         layer.appendChild(marker);
 
         const label = document.createElement("button");
-
         label.className = "hotspot-label";
         label.textContent = point.name;
 
@@ -1554,7 +1969,6 @@ function renderRods() {
     card.querySelector("[data-delete]").addEventListener("click", () => {
       if (confirm(`Biztosan törlöd ezt a botot: ${rod.name}?`)) {
         rods = rods.filter(r => r.id !== rod.id);
-
         save(STORAGE.rods, rods);
         renderRods();
       }
@@ -1563,10 +1977,6 @@ function renderRods() {
     container.appendChild(card);
   });
 }
-
-// ==========================================
-// HOTSPOT MENTÉSE
-// ==========================================
 
 $("hotspotForm").addEventListener("submit", event => {
   event.preventDefault();
@@ -1610,9 +2020,11 @@ document.querySelectorAll("[data-close]").forEach(button => {
 // INDÍTÁS
 // ==========================================
 
+ensureCustomProductModal();
 renderInventory();
 renderShopping();
 renderRods();
 updateSelectOptions();
 renderAssemblies();
 showPage("homePage", false);
+

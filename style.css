@@ -10,7 +10,9 @@
   --border: #304337;
 }
 
-* { box-sizing: border-box; }
+* {
+  box-sizing: border-box;
+}
 
 body {
   margin: 0;
@@ -20,8 +22,20 @@ body {
   font-family: Arial, Helvetica, sans-serif;
 }
 
-button, input, textarea, select { font: inherit; }
-button { cursor: pointer; }
+button,
+input,
+textarea,
+select {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+/* ==========================================
+   FEJLÉC
+   ========================================== */
 
 .topbar {
   height: 66px;
@@ -46,7 +60,9 @@ button { cursor: pointer; }
   color: var(--green-light);
 }
 
-.fish { font-size: 27px; }
+.fish {
+  font-size: 27px;
+}
 
 .top-caption {
   color: var(--muted);
@@ -54,23 +70,55 @@ button { cursor: pointer; }
   letter-spacing: 1.5px;
 }
 
+/* ==========================================
+   OLDALAK
+   ========================================== */
+
 main {
   max-width: 1000px;
   margin: auto;
   padding: 22px 16px;
 }
 
-.page { display: none; }
-.page.active { display: block; animation: appear .2s ease; }
-
-@keyframes appear {
-  from { opacity: 0; transform: translateY(5px); }
-  to { opacity: 1; transform: translateY(0); }
+.page {
+  display: none;
 }
 
-h1 { font-size: 27px; margin: 14px 0 22px; }
-h2 { margin-top: 0; font-size: 19px; }
-.muted { color: var(--muted); line-height: 1.5; }
+.page.active {
+  display: block;
+  animation: appear .2s ease;
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+h1 {
+  font-size: 27px;
+  margin: 14px 0 22px;
+}
+
+h2 {
+  margin-top: 0;
+  font-size: 19px;
+}
+
+.muted {
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+/* ==========================================
+   KEZDŐLAP ÉS KATEGÓRIÁK
+   ========================================== */
 
 .tile-grid,
 .category-grid,
@@ -97,9 +145,14 @@ h2 { margin-top: 0; font-size: 19px; }
   transition: .18s;
 }
 
-.home-tile span { font-size: 32px; }
+.home-tile span {
+  font-size: 32px;
+}
+
 .home-tile strong,
-.category-tile strong { font-size: 16px; }
+.category-tile strong {
+  font-size: 16px;
+}
 
 .home-tile:active,
 .category-tile:active {
@@ -107,7 +160,31 @@ h2 { margin-top: 0; font-size: 19px; }
   border-color: var(--green);
 }
 
-.category-tile { min-height: 90px; font-size: 15px; }
+.category-tile {
+  min-height: 90px;
+  font-size: 15px;
+}
+
+/* ==========================================
+   NAPTÁR ÉS TIPP A NAPRA
+   ========================================== */
+
+#calendarPage,
+#tipPage {
+  min-height: 300px;
+}
+
+#calendarPage > .muted,
+#tipPage > .muted {
+  padding: 18px;
+  background: linear-gradient(145deg, #1d3023, #142019);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+}
+
+/* ==========================================
+   VISSZA GOMB
+   ========================================== */
 
 .back-link {
   border: 0;
@@ -116,6 +193,10 @@ h2 { margin-top: 0; font-size: 19px; }
   padding: 8px 0;
   font-weight: bold;
 }
+
+/* ==========================================
+   ALSÓ NAVIGÁCIÓ
+   ========================================== */
 
 .bottom-nav {
   position: fixed;
@@ -150,6 +231,10 @@ h2 { margin-top: 0; font-size: 19px; }
   transform: scale(.9);
 }
 
+/* ==========================================
+   SZŰRŐK
+   ========================================== */
+
 .filters {
   display: flex;
   flex-wrap: wrap;
@@ -163,7 +248,9 @@ h2 { margin-top: 0; font-size: 19px; }
   flex: 1;
 }
 
-input, textarea, select {
+input,
+textarea,
+select {
   width: 100%;
   padding: 11px 12px;
   color: var(--text);
@@ -175,7 +262,13 @@ input, textarea, select {
 
 input:focus,
 textarea:focus,
-select:focus { border-color: var(--green); }
+select:focus {
+  border-color: var(--green);
+}
+
+/* ==========================================
+   TERMÉKKÁRTYÁK
+   ========================================== */
 
 .product-card,
 .rod-card {
@@ -210,6 +303,10 @@ select:focus { border-color: var(--green); }
   margin: 5px 0;
 }
 
+/* ==========================================
+   KÁRTYAGOMBOK
+   ========================================== */
+
 .card-actions {
   display: flex;
   align-items: center;
@@ -234,11 +331,17 @@ select:focus { border-color: var(--green); }
   color: #071109;
 }
 
-.icon-button.danger { color: var(--danger); }
+.icon-button.danger {
+  color: var(--danger);
+}
 
-/* Hátizsák gomb a termékkártyán */
+/* ==========================================
+   HÁTIZSÁK GOMB A TERMÉKKÁRTYÁN
+   ========================================== */
 
-.catalog-actions { justify-content: center; }
+.catalog-actions {
+  justify-content: center;
+}
 
 .inventory-add-button {
   width: 112px;
@@ -269,7 +372,9 @@ select:focus { border-color: var(--green); }
   transform: scale(.92);
 }
 
-/* Cetli ikon */
+/* ==========================================
+   CETLI IKON
+   ========================================== */
 
 .icon-button.note {
   color: #a4dcb1;
@@ -294,7 +399,9 @@ select:focus { border-color: var(--green); }
   transform: scale(.9);
 }
 
-/* Inventory fülek és eszközök */
+/* ==========================================
+   INVENTORY FÜLEK ÉS ESZKÖZÖK
+   ========================================== */
 
 .tabs {
   display: flex;
@@ -324,12 +431,18 @@ select:focus { border-color: var(--green); }
   margin: 12px 0 18px;
 }
 
-.inventory-toolbar button { flex: 1; }
+.inventory-toolbar button {
+  flex: 1;
+}
 
 .section-heading {
   color: var(--muted);
   margin: 18px 0 12px;
 }
+
+/* ==========================================
+   ÁLTALÁNOS GOMBOK
+   ========================================== */
 
 .primary-button,
 .secondary-button {
@@ -354,6 +467,10 @@ select:focus { border-color: var(--green); }
   transform: scale(.97);
   filter: brightness(1.15);
 }
+
+/* ==========================================
+   SELECT MÓD
+   ========================================== */
 
 .select-panel {
   background: #17271c;
@@ -384,9 +501,13 @@ select:focus { border-color: var(--green); }
   margin-bottom: 0;
 }
 
-.hidden { display: none !important; }
+.hidden {
+  display: none !important;
+}
 
-/* Összepárosított felszerelés */
+/* ==========================================
+   ÖSSZEPÁROSÍTOTT FELSZERELÉS
+   ========================================== */
 
 .assembly-card {
   min-width: 0;
@@ -456,13 +577,25 @@ select:focus { border-color: var(--green); }
   font-size: 16px;
 }
 
-.quantity.low { color: var(--danger); }
+.quantity.low {
+  color: var(--danger);
+}
 
-#addRodButton { margin-bottom: 16px; }
+/* ==========================================
+   BOTOK
+   ========================================== */
 
-/* Botok és képpontok */
+#addRodButton {
+  margin-bottom: 16px;
+}
 
-.rod-photo-wrap { position: relative; }
+/* ==========================================
+   BOTOK ÉS KÉPPONTOK
+   ========================================== */
+
+.rod-photo-wrap {
+  position: relative;
+}
 
 .rod-photo {
   display: block;
@@ -501,7 +634,9 @@ select:focus { border-color: var(--green); }
   font-size: 12px;
 }
 
-/* Felugró ablakok */
+/* ==========================================
+   FELUGRÓ ABLAKOK
+   ========================================== */
 
 .modal {
   width: min(92vw, 430px);
@@ -514,7 +649,9 @@ select:focus { border-color: var(--green); }
   padding: 20px;
 }
 
-.modal::backdrop { background: #000b; }
+.modal::backdrop {
+  background: #000b;
+}
 
 .modal label {
   display: block;
@@ -524,7 +661,10 @@ select:focus { border-color: var(--green); }
 }
 
 .modal label input,
-.modal label textarea { display: block; margin-top: 6px; }
+.modal label textarea {
+  display: block;
+  margin-top: 6px;
+}
 
 .modal-actions {
   display: flex;
@@ -533,11 +673,24 @@ select:focus { border-color: var(--green); }
   margin-top: 18px;
 }
 
-.pop-out { animation: popOut .25s ease forwards; }
+/* ==========================================
+   ANIMÁCIÓK
+   ========================================== */
+
+.pop-out {
+  animation: popOut .25s ease forwards;
+}
 
 @keyframes popOut {
-  to { opacity: 0; transform: scale(.75); }
+  to {
+    opacity: 0;
+    transform: scale(.75);
+  }
 }
+
+/* ==========================================
+   ÜRES ÁLLAPOT
+   ========================================== */
 
 .empty-state {
   grid-column: 1 / -1;
@@ -548,6 +701,10 @@ select:focus { border-color: var(--green); }
   border: 1px dashed var(--border);
   border-radius: 12px;
 }
+
+/* ==========================================
+   NAGYOBB KÉPERNYŐK
+   ========================================== */
 
 @media (min-width: 650px) {
   .tile-grid,
@@ -561,7 +718,10 @@ select:focus { border-color: var(--green); }
   }
 }
 
-/* Összetett szűrők a termékkatalógusban */
+/* ==========================================
+   ÖSSZETETT SZŰRŐK A TERMÉKKATALÓGUSBAN
+   ========================================== */
+
 .filter-tabs {
   display: flex;
   gap: 8px;
@@ -633,6 +793,10 @@ select:focus { border-color: var(--green); }
   font-size: 12px;
 }
 
+/* ==========================================
+   KUKA GOMB
+   ========================================== */
+
 .trash-button {
   display: inline-flex;
   align-items: center;
@@ -648,4 +812,141 @@ select:focus { border-color: var(--green); }
   stroke-width: 1.8;
   stroke-linecap: round;
   stroke-linejoin: round;
+}
+
+/* ==========================================
+   INVENTORY – KÉTSOROS GOMBELRENDEZÉS
+   ========================================== */
+
+.inventory-card {
+  display: flex;
+  flex-direction: column;
+  min-height: 264px;
+  height: 100%;
+}
+
+.inventory-card .inventory-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  width: 100%;
+  margin-top: auto;
+  padding-top: 12px;
+}
+
+.inventory-actions-row {
+  display: grid;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+}
+
+/* Első sor: link, mínusz, darabszám, plusz */
+
+.inventory-actions-top {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+/* Második sor: cetli és kuka */
+
+.inventory-actions-bottom {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+/* Minden gomb azonos méretű keretet kap */
+
+.inventory-actions .icon-button,
+.inventory-actions .quantity-box {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  height: 46px;
+  margin: 0;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: #24352a;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Darabszám */
+
+.inventory-actions .quantity-box {
+  color: #ff5252;
+  font-size: 19px;
+  font-weight: 700;
+  flex: none;
+  padding: 0;
+}
+
+/* Gombok */
+
+.inventory-actions .icon-button {
+  padding: 0;
+  font-size: 19px;
+}
+
+/* Kuka */
+
+.inventory-actions .danger {
+  color: var(--danger);
+}
+
+/* Cetli ikon */
+
+.inventory-actions .note {
+  color: var(--green-light);
+}
+
+/* ==========================================
+   GOMBOK LENYOMÁSI VISSZAJELZÉSE
+   ========================================== */
+
+.icon-button,
+.inventory-add-button,
+button {
+  transition:
+    background-color 0.12s ease,
+    border-color 0.12s ease,
+    color 0.12s ease,
+    transform 0.08s ease;
+}
+
+/* ZÖLD – hozzáadás és növelés */
+
+.inventory-add-button:active,
+[data-action="inventory"]:active,
+[data-action="plus"]:active,
+[data-action="shopping"]:active,
+.note:active,
+#quantityForm button[type="submit"]:active,
+#createAssemblyButton:active,
+#addRodButton:active {
+  background: #35b968 !important;
+  border-color: #35b968 !important;
+  color: #ffffff !important;
+  transform: scale(0.96);
+}
+
+/* PIROS – kivonás és törlés */
+
+[data-action="minus"]:active,
+[data-action="delete"]:active,
+.danger:active,
+.assembly-actions button:active,
+#cancelSelectButton:active {
+  background: #d94343 !important;
+  border-color: #d94343 !important;
+  color: #ffffff !important;
+  transform: scale(0.96);
+}
+
+/* Bevásárlólista X gombja is piros lenyomáskor */
+
+#shoppingList .icon-button.danger:active {
+  background: #d94343 !important;
+  border-color: #d94343 !important;
+  color: #ffffff !important;
+  transform: scale(0.96);
 }
